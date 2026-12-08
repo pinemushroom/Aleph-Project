@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>관심과 경험으로 기록하는 자기소개</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --private-bg: #fef2f2;
+      --private-text: #991b1b;
+      --private-border: #fecaca;
+      --focus-ring: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 22px;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .purpose {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .music-badge {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid #bfdbfe;
+    }
+
+    .scope-panel {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .scope-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .scope-box.private {
+      background-color: var(--private-bg);
+      border-color: var(--private-border);
+      color: var(--private-text);
+    }
+
+    .scope-title {
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .section-title {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+      color: var(--text-main);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      color: var(--accent-hover);
+    }
+
+    .sar-list {
+      margin: 0 0 10px 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .sar-list li {
+      margin-bottom: 5px;
+    }
+
+    .sar-label {
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .evidence-btn {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .evidence-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .evidence-btn[aria-expanded="true"] {
+      background-color: #0f172a;
+    }
+
+    .evidence-btn:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .evidence-box {
+      background-color: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .evidence-box h2 {
+      margin: 0 0 4px 0;
+      font-size: 15.5px;
+      color: var(--text-main);
+    }
+
+    .evidence-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .evidence-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      background-color: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    footer a {
+      color: var(--accent-hover);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>관심과 경험으로 기록하는 자기소개</h1>
+        <p class="purpose">
+          나에게 관심이 있는 사람들에게 내가 어떤 것에 관심이 있어왔는지에 대해 보여 줍니다.
+        </p>
+      </div>
+      <div class="music-badge" aria-label="요즘 듣는 노래">
+        요즘 듣는 노래: melatonin 88mg
+      </div>
+    </header>
+
+    <section class="scope-panel" aria-label="공개 범위 및 기술 관심사">
+      <div class="scope-box">
+        <span class="scope-title">[공개 정보]</span>
+        <strong>관심 분야:</strong> 게임 개발, UI/UX 개발, 웹 보안 ·
+        <strong>경험 기술:</strong> C, C++, C#, Unity, Dart, Flutter, GameMaker Studio, Linux
+      </div>
+      <div class="scope-box private">
+        <span class="scope-title">[비공개 정보]</span>
+        실명, 이메일 주소, 생년월일 (페이지 및 소스 코드 제외)
+      </div>
+    </section>
+
+    <main>
+      <h2 class="section-title">나의 장점과 실제 경험 (상황 · 행동 · 결과)</h2>
+      <section class="grid" aria-label="장점 및 경험 카드">
+        <article class="card">
+          <div>
+            <h3>1. 선택하지 않았더라도 끝까지 책임지는 실행력</h3>
+            <ul class="sar-list">
+              <li><span class="sar-label">[상황]</span> 소프트웨어 동아리의 담당 교사와 차기 부장 후보가 모두 없어 동아리가 사라질 위기에 놓임</li>
+              <li><span class="sar-label">[행동]</span> 자발적으로 부장을 맡아 운영 구조를 개편하고 파이썬 실습 중심 교육 과정을 직접 운영함</li>
+              <li><span class="sar-label">[결과]</span> 부원들의 긍정적인 평가 속에 1년 활동을 완주하고 다음 기수 후배에게 안정적으로 인계함</li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            class="evidence-btn"
+            aria-expanded="true"
+            aria-controls="evidence-panel"
+            data-title="근거 1: 소프트웨어 동아리 개편 및 후배 기수 인계 검증 기록"
+            data-detail="담당 교사·후보 공석으로 해체 직전이던 동아리를 맡아 기존 이론 위주 운영을 파이썬 실습 커리큘럼으로 전환했습니다. 한 해 정기 활동을 결손 없이 마치고 차기 부장 선출 및 운영 인수인계까지 완료했습니다."
+            data-m1-label="개편 전 상태"
+            data-m1-value="후보 공석 · 해체 위기"
+            data-m2-label="개편 후 결과"
+            data-m2-value="파이썬 교육 · 차기 인계 완료"
+          >
+            근거 1 보기 (현재 선택됨)
+          </button>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>2. 빠르게 변하는 현장에서 소통으로 결과를 바꾸는 대응력</h3>
+            <ul class="sar-list">
+              <li><span class="sar-label">[상황]</span> 두 차례 진행된 근접전투(CQB) 중대 평가에서 1차 시도는 무난했으나 돌입·경계 개선점이 보임</li>
+              <li><span class="sar-label">[행동]</span> 2차 시도에서 개인 감점을 감수하고 사소한 상황 변화까지 실시간으로 공유해 경계 공백을 줄임</li>
+              <li><span class="sar-label">[결과]</span> 1차 대비 중대 점수가 크게 상승했고 소속 사단 일반 보병 부대 중 1위(기동대대 제외 최고) 달성</li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            class="evidence-btn"
+            aria-expanded="false"
+            aria-controls="evidence-panel"
+            data-title="근거 2: CQB 중대 평가 1·2차 전술 소통 개선 및 순위 결과"
+            data-detail="1차 평가 이후 돌입 시점의 시야 공백 원인을 분석해 2차 평가에서는 개인 점수보다 실시간 위치·위협 전파를 최우선으로 실행했습니다. 그 결과 중대 총점이 대폭 상승하며 소속 사단 일반 보병 부대 1위 성과를 기록했습니다."
+            data-m1-label="1차 → 2차 핵심 변화"
+            data-m1-value="실시간 상황 공유 전환"
+            data-m2-label="최종 평가 순위"
+            data-m2-value="일반 보병 부대 1위"
+          >
+            근거 2 보기
+          </button>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>3. 핵심 원리를 바닥부터 직접 구현·검증하는 탐구력</h3>
+            <ul class="sar-list">
+              <li><span class="sar-label">[상황]</span> C++ 알고리즘과 Linux 웹 보안 학습 시 편의 도구만 쓰면 내부 원리와 오류 지점 파악이 어려웠음</li>
+              <li><span class="sar-label">[행동]</span> 정렬·이진 탐색 등 핵심 로직 10종을 표준 함수 없이 직접 짜고, Linux 보안 정책을 구축해 검증함</li>
+              <li><span class="sar-label">[결과]</span> 알고리즘 테스트 케이스 100% 통과 및 서버 차단 원인을 계층별로 분리해 복구하는 기준 확립</li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            class="evidence-btn"
+            aria-expanded="false"
+            aria-controls="evidence-panel"
+            data-title="근거 3: C++ 핵심 로직 직접 구현 및 Linux 보안 정책 검증 기록"
+            data-detail="표준 라이브러리 정렬 함수 대신 병합 정렬·이진 탐색·스택·큐 등 10종 이상의 자료구조와 알고리즘을 C++로 직접 구현해 검증했습니다. 또한 Linux 가상화 환경에서 방화벽·웹 보안 규칙 충돌을 단계별로 점검해 정상 응답(200 OK) 복구를 확인했습니다."
+            data-m1-label="C++ 직접 구현 검증"
+            data-m1-value="10종 이상 · 테스트 100%"
+            data-m2-label="Linux 보안 실습"
+            data-m2-value="차단 원인 분석 · 200 OK 복구"
+          >
+            근거 3 보기
+          </button>
+        </article>
+      </section>
+
+      <section id="evidence-panel" class="evidence-box" aria-live="polite">
+        <div>
+          <h2 id="evidence-title">근거 1: 소프트웨어 동아리 개편 및 후배 기수 인계 검증 기록</h2>
+          <p id="evidence-detail" class="evidence-desc">
+            담당 교사·후보 공석으로 해체 직전이던 동아리를 맡아 기존 이론 위주 운영을 파이썬 실습 커리큘럼으로 전환했습니다. 한 해 정기 활동을 결손 없이 마치고 차기 부장 선출 및 운영 인수인계까지 완료했습니다.
+          </p>
+        </div>
+        <div class="evidence-metrics" aria-label="핵심 검증 지표">
+          <div class="metric-card">
+            <span id="m1-label" class="metric-label">개편 전 상태</span>
+            <span id="m1-value" class="metric-value">후보 공석 · 해체 위기</span>
+          </div>
+          <div class="metric-card">
+            <span id="m2-label" class="metric-label">개편 후 결과</span>
+            <span id="m2-value" class="metric-value">파이썬 교육 · 차기 인계 완료</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>개인정보 보호 준수: 실명, 이메일 주소, 생년월일 및 기관명은 본 페이지와 소스에 포함되지 않았습니다.</span>
+      <nav aria-label="참고 링크">
+        <a href="https://developer.mozilla.org/ko/docs/Web/Accessibility" target="_blank" rel="noopener noreferrer">
+          웹 접근성 기준 가이드(MDN)
+        </a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll(".evidence-btn");
+    const titleEl = document.getElementById("evidence-title");
+    const detailEl = document.getElementById("evidence-detail");
+    const m1LabelEl = document.getElementById("m1-label");
+    const m1ValueEl = document.getElementById("m1-value");
+    const m2LabelEl = document.getElementById("m2-label");
+    const m2ValueEl = document.getElementById("m2-value");
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b, i) => {
+          b.setAttribute("aria-expanded", "false");
+          b.textContent = `근거 ${i + 1} 보기`;
+        });
+        btn.setAttribute("aria-expanded", "true");
+        btn.textContent = `근거 ${idx + 1} 보기 (현재 선택됨)`;
+        titleEl.textContent = btn.dataset.title;
+        detailEl.textContent = btn.dataset.detail;
+        m1LabelEl.textContent = btn.dataset.m1Label;
+        m1ValueEl.textContent = btn.dataset.m1Value;
+        m2LabelEl.textContent = btn.dataset.m2Label;
+        m2ValueEl.textContent = btn.dataset.m2Value;
+      });
+    });
+  </script>
+</body>
+</html>
