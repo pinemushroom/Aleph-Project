@@ -44,8 +44,9 @@
     header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       padding-bottom: 10px;
       border-bottom: 2px solid var(--border);
       margin-bottom: 10px;
@@ -64,15 +65,40 @@
       color: var(--text-sub);
     }
 
-    .music-badge {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       flex-shrink: 0;
+    }
+
+    .music-badge {
       font-size: 13px;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 6px 11px;
       border-radius: 999px;
       background-color: var(--accent-soft);
       color: var(--accent-hover);
       border: 1px solid #bfdbfe;
+    }
+
+    .game-launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .game-launch-btn:hover {
+      background-color: var(--accent-hover);
     }
 
     .scope-panel {
@@ -260,8 +286,9 @@
           나에게 관심이 있는 사람들에게 내가 어떤 것에 관심이 있어왔는지에 대해 보여 줍니다.
         </p>
       </div>
-      <div class="music-badge" aria-label="요즘 듣는 노래">
-        요즘 듣는 노래: melatonin 88mg
+      <div class="header-actions">
+        <span class="music-badge" aria-label="요즘 듣는 노래">요즘 듣는 노래: melatonin 88mg</span>
+        <a href="./game.html" class="game-launch-btn">미니 게임 플레이 ▶</a>
       </div>
     </header>
 
