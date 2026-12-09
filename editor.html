@@ -3,1396 +3,608 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CARD STUDIO - 게임·개발로그·카드뉴스 합성기</title>
+  <title>CARD STUDIO PRO · ARCADE PHOTOSHOP EDITION</title>
   <link rel="icon" href="data:," />
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --panel-light: #1b2640;
-      --border: #334155;
+      --ps-bg: #060a18;
+      --ps-panel: #0d1530;
+      --ps-subpanel: #131f45;
+      --ps-viewport: #040712;
+      --cyan: #00f5d4;
+      --magenta: #ff2a85;
+      --gold: #ffd166;
+      --emerald: #34d399;
       --text: #f8fafc;
-      --text-muted: #cbd5e1;
-      --accent: #38bdf8;
-      --accent-strong: #0284c7;
-      --amber: #fbbf24;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --focus: #fbbf24;
+      --muted: #94a3b8;
+      --border: #283b75;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.1), transparent 38%),
-        radial-gradient(circle at 88% 90%, rgba(14, 165, 233, 0.08), transparent 38%);
+      background: var(--ps-bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
-      line-height: 1.38;
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-x: hidden;
     }
 
-    .app {
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 8px 14px;
+    .ps-shell {
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
 
-    /* 상단 바 */
-    .top-bar {
+    /* 1. 포토샵 상단 애플리케이션 메뉴 바 */
+    .ps-menubar {
+      background: #080e24;
+      border-bottom: 1.5px solid var(--cyan);
+      padding: 5px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 12px;
     }
 
-    .title-group {
+    .menu-left {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .nav-link {
-      color: #7dd3fc;
-      text-decoration: none;
+    .ps-badge {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #040712;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, monospace;
       font-size: 12px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--panel-light);
+      letter-spacing: 0.04em;
     }
 
-    .nav-link:hover {
-      border-color: var(--accent);
-      background: #273554;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 17px;
-      color: var(--accent);
-      letter-spacing: -0.01em;
-    }
-
-    .status-banner {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--panel-light);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      max-width: 680px;
-    }
-
-    .status-banner.ok {
-      border-color: var(--success);
-      color: #86efac;
-      background: rgba(34, 197, 94, 0.12);
-    }
-
-    .status-banner.err {
-      border-color: var(--danger);
-      color: #fecaca;
-      background: rgba(239, 68, 68, 0.18);
-    }
-
-    /* 3단 메인 작업 영역 */
-    .workspace {
-      display: grid;
-      grid-template-columns: 290px minmax(0, 1fr) 340px;
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 11px;
+    .menu-items {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .panel h2 {
-      margin: 0;
-      font-size: 13.5px;
-      color: #7dd3fc;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
       gap: 4px;
     }
 
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 5px;
-    }
-
-    .btn-row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
-    }
-
-    button, .file-label {
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--panel-light);
-      color: var(--text);
+    .menu-items button, .nav-link {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 4px;
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 8px;
-      text-align: center;
-      transition: border-color 0.12s ease, background-color 0.12s ease;
-    }
-
-    button:hover, .file-label:hover {
-      border-color: var(--accent);
-      background: #273554;
-    }
-
-    button.active {
-      background: #0369a1;
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    button.primary {
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      border-color: var(--accent);
-      color: #082f49;
-      font-weight: 800;
-    }
-
-    button.primary:hover {
-      background: #7dd3fc;
-    }
-
-    button.danger {
-      border-color: #991b1b;
-      color: #fecaca;
-    }
-
-    button:focus-visible, input:focus-visible, textarea:focus-visible, .file-label:focus-within {
-      outline: 3px solid var(--focus);
-      outline-offset: 1px;
-    }
-
-    input[type="text"], textarea {
-      width: 100%;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      padding: 6px 8px;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 58px;
-      line-height: 1.35;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
+      text-decoration: none;
       cursor: pointer;
     }
 
-    input[type="color"] {
-      width: 34px;
-      height: 26px;
-      padding: 0;
-      border: 1px solid var(--border);
+    .menu-items button:hover, .nav-link:hover {
+      background: var(--ps-subpanel);
+      border-color: var(--border);
+      color: var(--cyan);
+    }
+
+    .status-toast {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
       border-radius: 5px;
-      background: #0b1120;
-      cursor: pointer;
-    }
-
-    .color-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .swatch {
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border-radius: 5px;
-      border: 1px solid #64748b;
-    }
-
-    /* 중앙 캔버스 미리보기 영역 */
-    .preview-panel {
-      background: var(--panel);
+      background: var(--ps-subpanel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      color: var(--cyan);
+      max-width: 620px;
+    }
+
+    .status-toast.ok {
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .status-toast.err {
+      border-color: var(--magenta);
+      color: #fbcfe8;
+      background: rgba(255, 42, 133, 0.16);
+    }
+
+    /* 2. 포토샵 옵션 바 (선택된 도구 세부 옵션) */
+    .ps-optionsbar {
+      background: var(--ps-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 12px;
       display: flex;
-      flex-direction: column;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
-    .preview-header {
+    .opt-group {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
+      flex-wrap: wrap;
     }
 
-    .canvas-stage {
+    /* 3. 메인 3단 포토샵 스튜디오 (좌측 툴독 - 중앙 캔버스 뷰포트 - 우측 패널 독) */
+    .ps-body {
       flex: 1;
-      min-height: 430px;
-      max-height: 515px;
-      background-color: #070b14;
-      background-image:
-        linear-gradient(45deg, #111827 25%, transparent 25%),
-        linear-gradient(-45deg, #111827 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #111827 75%),
-        linear-gradient(-45deg, transparent 75%, #111827 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 360px;
+      min-height: 0;
+    }
+
+    /* 좌측 수직 툴바 */
+    .ps-tooldock {
+      background: #080e24;
+      border-right: 1px solid var(--border);
+      padding: 8px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      font-size: 15px;
+      background: var(--ps-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tool-icon-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .tool-icon-btn.active {
+      background: rgba(0, 245, 212, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 212, 0.25);
+    }
+
+    .tool-divider {
+      width: 24px;
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* 중앙 캔버스 뷰포트 + 눈금자 */
+    .ps-viewport {
+      background: var(--ps-viewport);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .doc-tab-bar {
+      background: #080e24;
+      border-bottom: 1px solid var(--border);
+      padding: 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 28px;
+    }
+
+    .doc-tab {
+      background: var(--ps-viewport);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--cyan);
+      padding: 3px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--gold);
+    }
+
+    .ruler-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      grid-template-rows: 20px minmax(0, 1fr);
       overflow: hidden;
+    }
+
+    .ruler-corner {
+      background: #0b122b;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .ruler-top {
+      background: #0b122b;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 18px 2px 18px;
+      font-family: ui-monospace, monospace;
+      font-size: 9.5px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .ruler-left {
+      background: #0b122b;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      color: var(--muted);
+      writing-mode: vertical-rl;
+      user-select: none;
+    }
+
+    .canvas-stage {
+      background-color: #050814;
+      background-image:
+        linear-gradient(45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0f172a 75%),
+        linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: auto;
+      min-height: 440px;
     }
 
     #preview-canvas {
       max-width: 100%;
-      max-height: 490px;
+      max-height: 470px;
       width: auto;
       height: auto;
-      border: 1px solid #475569;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
       cursor: grab;
       touch-action: none;
+      transform-origin: center center;
+      transition: transform 0.12s ease;
     }
 
     #preview-canvas.dragging {
       cursor: grabbing;
     }
 
-    .download-bar {
+    /* 포토샵 하단 정보 바 */
+    .ps-statusbar {
+      background: #080e24;
+      border-top: 1px solid var(--border);
+      padding: 5px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    /* 우측 템플릿 CRUD & JSON 패널 */
-    .template-list {
+    /* 우측 포토샵 도킹 패널 */
+    .ps-rightdock {
+      background: var(--ps-panel);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 155px;
       overflow-y: auto;
-      padding-right: 2px;
     }
 
-    .tpl-item {
-      background: var(--panel-light);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 7px;
+    .dock-section {
+      border-bottom: 1.5px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dock-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-    }
-
-    .tpl-meta {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .tpl-meta strong {
-      color: var(--text);
-    }
-
-    .tpl-meta span {
-      color: var(--text-muted);
+      font-family: ui-monospace, monospace;
       font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      background: #080e24;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border-left: 3px solid var(--cyan);
     }
 
-    .tpl-actions {
-      display: flex;
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    button.ps-btn, .file-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--ps-subpanel);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 7px;
+      text-align: center;
+    }
+
+    button.ps-btn:hover, .file-btn:hover {
+      border-color: var(--cyan);
+      background: #1b2c61;
+    }
+
+    button.ps-btn.active {
+      background: rgba(0, 245, 212, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    button.ps-primary {
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      border-color: var(--cyan);
+      color: #040712;
+      font-weight: 900;
+    }
+
+    button.ps-primary:hover {
+      background: #67e8f9;
+    }
+
+    button.ps-danger {
+      border-color: var(--magenta);
+      color: #fbcfe8;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: #050814;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 7px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 48px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 30px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #050814;
+      cursor: pointer;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid #64748b;
+      cursor: pointer;
+    }
+
+    /* 포토샵 레이어 리스트 */
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .layer-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #080e24;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 7px;
+    }
+
+    .layer-row.selected {
+      border-color: var(--cyan);
+      background: rgba(0, 245, 212, 0.1);
+    }
+
+    .eye-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--cyan);
+      padding: 2px 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .eye-btn.off {
+      color: var(--muted);
+      opacity: 0.5;
+    }
+
+    .layer-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--ps-subpanel);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--gold);
+      font-size: 12px;
       flex-shrink: 0;
     }
 
-    .tpl-actions button {
-      padding: 3px 6px;
-      font-size: 11px;
-    }
-
-    .json-box {
-      border-top: 1px solid var(--border);
-      padding-top: 7px;
+    /* 템플릿 목록 */
+    .tpl-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      max-height: 120px;
+      overflow-y: auto;
     }
 
-    .json-box textarea {
-      min-height: 48px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
+    .tpl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      background: #080e24;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 11.5px;
+    }
+
+    .tpl-row button {
+      padding: 2px 6px;
+      font-size: 10.5px;
+    }
+
+    @media (max-width: 1020px) {
+      .ps-body { grid-template-columns: 1fr; }
+      .ps-tooldock { flex-direction: row; justify-content: center; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="top-bar">
-      <div class="title-group">
-        <a href="./index.html" class="nav-link">← 소개로</a>
-        <a href="./game.html" class="nav-link">게임 ▶</a>
-        <h1>CARD STUDIO · 이미지·텍스트 합성기</h1>
+  <div class="ps-shell">
+    <!-- 1. 상단 포토샵 메뉴 바 -->
+    <header class="ps-menubar">
+      <div class="menu-left">
+        <span class="ps-badge">Ps · ARCADE</span>
+        <div class="menu-items">
+          <a href="./index.html" class="nav-link">← 아케이드 홈</a>
+          <a href="./game.html" class="nav-link">게임 ▶</a>
+          <button type="button" id="menu-export-png">파일: PNG 저장</button>
+          <button type="button" id="menu-export-json">편집: JSON 백업</button>
+          <button type="button" id="menu-toggle-guides">보기: 안전 가이드선</button>
+        </div>
       </div>
-      <div class="status-banner" id="status-banner" role="status" aria-live="polite">
-        준비 완료: PNG/JPEG 업로드 또는 기본 아트 배경으로 즉시 편집할 수 있습니다.
+      <div class="status-toast" id="status-banner" role="status" aria-live="polite">
+        STUDIO READY · PNG/JPEG 업로드 또는 기본 아트로 즉시 편집 가능
       </div>
     </header>
 
-    <main class="workspace">
-      <!-- 좌측: 이미지 편집 도구 & 화면비 -->
-      <section class="panel" aria-label="이미지 및 화면비 설정">
-        <h2>1. 이미지 · 화면비 · 테마</h2>
+    <!-- 2. 상단 도구 옵션 바 -->
+    <div class="ps-optionsbar">
+      <div class="opt-group">
+        <strong style="color: var(--gold);">캔버스 비율:</strong>
+        <div id="ratio-group" style="display: flex; gap: 4px;">
+          <button type="button" class="ps-btn active" data-ratio="1:1">1:1 (1080×1080)</button>
+          <button type="button" class="ps-btn" data-ratio="4:5">4:5 (1080×1350)</button>
+          <button type="button" class="ps-btn" data-ratio="9:16">9:16 (1080×1920)</button>
+        </div>
+      </div>
 
-        <div class="field-group">
-          <span class="field-label">화면비 선택 (미리보기·저장 100% 일치)</span>
-          <div class="btn-row" id="ratio-group">
-            <button type="button" data-ratio="1:1" class="active">1:1 (1080²)</button>
-            <button type="button" data-ratio="4:5">4:5 (1080×1350)</button>
-            <button type="button" data-ratio="9:16">9:16 (1080×1920)</button>
+      <div class="opt-group">
+        <strong style="color: var(--cyan);">빠른 프리셋:</strong>
+        <button type="button" class="ps-btn" data-preset="devlog">개발 로그형</button>
+        <button type="button" class="ps-btn" data-preset="game">게임 패치형</button>
+        <button type="button" class="ps-btn" data-preset="cardnews">카드뉴스형</button>
+      </div>
+
+      <div class="opt-group">
+        <button type="button" class="ps-btn ps-primary" id="btn-download-png">⬇ PNG 내보내기</button>
+        <button type="button" class="ps-btn" id="btn-download-jpg">⬇ JPEG 내보내기</button>
+      </div>
+    </div>
+
+    <!-- 3. 포토샵 메인 워크스페이스 -->
+    <div class="ps-body">
+      <!-- 좌측 수직 툴 독 -->
+      <aside class="ps-tooldock" aria-label="포토샵 도구 모음">
+        <button type="button" class="tool-icon-btn active" id="tool-move" title="이동 도구 (V) - 캔버스 직접 드래그">✥</button>
+        <button type="button" class="tool-icon-btn" id="tool-type" title="문자 도구 (T) - 문구 편집기 포커스">T</button>
+        <button type="button" class="tool-icon-btn" id="tool-center" title="정중앙 스냅 정렬">⌖</button>
+        <div class="tool-divider"></div>
+        <button type="button" class="tool-icon-btn active" id="tool-box" title="반투명 텍스트 박스 토글">▣</button>
+        <button type="button" class="tool-icon-btn" id="tool-guides" title="안전 여백 가이드선 표시/숨김">⊞</button>
+        <div class="tool-divider"></div>
+        <button type="button" class="tool-icon-btn" id="tool-zoom-in" title="캔버스 확대 (+)">+</button>
+        <button type="button" class="tool-icon-btn" id="tool-zoom-reset" title="100% 맞춤">1:1</button>
+        <button type="button" class="tool-icon-btn" id="tool-zoom-out" title="캔버스 축소 (-)">−</button>
+      </aside>
+
+      <!-- 중앙 뷰포트 (문서 탭 + 눈금자 + 캔버스 + 상태 바) -->
+      <main class="ps-viewport">
+        <div class="doc-tab-bar">
+          <div class="doc-tab" id="doc-tab-title">card-project.psd @ 100% (Layer 1, RGB/8)</div>
+          <span style="font-size: 11px; color: var(--muted);">💡 캔버스 위 문구를 마우스로 드래그해 자유 이동</span>
+        </div>
+
+        <div class="ruler-grid">
+          <div class="ruler-corner">PX</div>
+          <div class="ruler-top" id="ruler-top">
+            <span>0</span><span>200</span><span>400</span><span>600</span><span>800</span><span>1080</span>
+          </div>
+          <div class="ruler-left" id="ruler-left">
+            <span>0</span><span>250</span><span>500</span><span>750</span><span>1080</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="preview-canvas" width="1080" height="1080" aria-label="합성 미리보기 캔버스"></canvas>
           </div>
         </div>
 
-        <div class="field-group">
-          <span class="field-label">이미지 업로드 (PNG · JPEG만 허용)</span>
-          <label class="file-label" tabindex="0">
-            📁 로컬 PNG / JPEG 파일 불러오기
-            <input type="file" id="image-input" accept="image/png,image/jpeg" hidden />
-          </label>
-          <div class="btn-row-2">
-            <button type="button" id="btn-fit-cover" class="active">채우기 (Cover)</button>
-            <button type="button" id="btn-fit-contain">전체 맞춤 (Contain)</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">기본 아트 배경 3종 (자체 제작 · 메타데이터 0건)</span>
-          <div class="btn-row" id="art-group">
-            <button type="button" data-art="cyber-grid" class="active">개발 로그</button>
-            <button type="button" data-art="dungeon-core">게임 코어</button>
-            <button type="button" data-art="neon-card">카드뉴스</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">빠른 문구 프리셋 (클릭 시 즉시 적용)</span>
-          <div class="btn-row">
-            <button type="button" data-preset="devlog">개발 로그형</button>
-            <button type="button" data-preset="game">게임 패치형</button>
-            <button type="button" data-preset="cardnews">카드뉴스형</button>
-          </div>
-        </div>
-
-        <h2>2. 문구 내용 · 위치 · 스타일</h2>
-
-        <div class="field-group">
-          <label class="field-label" for="text-input">합성 문구 (줄바꿈 Enter · 이모지 지원)</label>
-          <textarea id="text-input" placeholder="여기에 문구를 입력하세요">DEV LOG #01 🚀
-Canvas 기반 실시간 이미지 합성기</textarea>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">원클릭 위치 정렬 (또는 캔버스 직접 드래그)</span>
-          <div class="btn-row">
-            <button type="button" data-align-h="left">좌측 정렬</button>
-            <button type="button" data-align-h="center" class="active">가로 중앙</button>
-            <button type="button" data-align-h="right">우측 정렬</button>
-          </div>
-          <div class="btn-row">
-            <button type="button" data-align-v="top">상단 배치</button>
-            <button type="button" data-align-v="middle" class="active">세로 중앙</button>
-            <button type="button" data-align-v="bottom">하단 배치</button>
-          </div>
-        </div>
-
-        <div class="btn-row-2">
-          <div class="field-group">
-            <label class="field-label" for="pos-x">X 위치 <span id="val-x">50%</span></label>
-            <input type="range" id="pos-x" min="5" max="95" value="50" />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="pos-y">Y 위치 <span id="val-y">50%</span></label>
-            <input type="range" id="pos-y" min="8" max="92" value="50" />
-          </div>
-        </div>
-      </section>
-
-      <!-- 중앙: 실시간 미리보기 캔버스 -->
-      <section class="preview-panel" aria-label="실시간 미리보기">
-        <div class="preview-header">
-          <span id="canvas-dim-label">출력 해상도: 1080 × 1080 px (1:1)</span>
-          <span>💡 미리보기 위의 문구를 마우스로 직접 드래그해 이동할 수 있습니다</span>
-        </div>
-
-        <div class="canvas-stage">
-          <canvas id="preview-canvas" width="1080" height="1080" aria-label="합성 미리보기 캔버스"></canvas>
-        </div>
-
-        <div class="download-bar">
-          <div style="font-size: 12px; color: var(--text-muted);">
-            저장 파일은 미리보기와 동일한 픽셀·줄바꿈으로 출력되며 EXIF 위치 정보가 포함되지 않습니다.
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <button type="button" class="primary" id="btn-download-png">PNG 다운로드</button>
-            <button type="button" id="btn-download-jpg">JPEG 다운로드</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 우측: 세부 스타일 & 템플릿 CRUD & JSON 가져오기 -->
-      <section class="panel" aria-label="텍스트 스타일 및 템플릿 관리">
-        <h2>3. 글자 크기 · 색상 · 외곽선 · 배경박스</h2>
-
-        <div class="btn-row-2">
-          <div class="field-group">
-            <label class="field-label" for="font-size">글자 크기 <span id="val-size">54px</span></label>
-            <input type="range" id="font-size" min="24" max="110" value="54" />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="stroke-width">외곽선 두께 <span id="val-stroke">6px</span></label>
-            <input type="range" id="stroke-width" min="0" max="16" value="6" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">글자 색상 & 효과</span>
-          <div class="color-row">
-            <input type="color" id="text-color" value="#f8fafc" aria-label="글자 색상 선택" />
-            <button type="button" class="swatch" data-color="#f8fafc" style="background:#f8fafc" aria-label="흰색"></button>
-            <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8" aria-label="시안"></button>
-            <button type="button" class="swatch" data-color="#fbbf24" style="background:#fbbf24" aria-label="앰버"></button>
-            <button type="button" class="swatch" data-color="#34d399" style="background:#34d399" aria-label="에메랄드"></button>
-            <button type="button" class="swatch" data-color="#f87171" style="background:#f87171" aria-label="코랄 레드"></button>
-            <button type="button" id="btn-toggle-box" class="active" style="margin-left:auto;">반투명 박스: ON</button>
-          </div>
-        </div>
-
-        <h2>
-          <span>4. 템플릿 관리 (CRUD)</span>
-          <span id="tpl-count" style="font-size: 11.5px; color: var(--text-muted);">0개 저장됨</span>
-        </h2>
-
-        <div style="display: flex; gap: 5px;">
-          <input type="text" id="tpl-name-input" placeholder="새 템플릿 이름 (예: 개발로그 1번)" maxlength="30" />
-          <button type="button" class="primary" id="btn-create-tpl" style="flex-shrink: 0;">+ 생성</button>
-        </div>
-
-        <div class="template-list" id="template-list" aria-label="저장된 템플릿 목록"></div>
-
-        <div class="json-box">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span class="field-label">5. JSON 백업 내보내기 / 가져오기 복원</span>
-            <button type="button" id="btn-export-json" style="padding: 3px 8px; font-size: 11px;">JSON 내보내기</button>
-          </div>
-          <textarea id="json-input" placeholder='JSON 배열을 붙여넣거나 파일로 가져오세요 (예: [{"id":"...","name":"..."}])'></textarea>
-          <div class="btn-row-2">
-            <button type="button" id="btn-import-json-text">붙여넣은 JSON 복원</button>
-            <label class="file-label" style="padding: 4px 6px; font-size: 11.5px;">
-              📂 JSON 파일 복원
-              <input type="file" id="json-file-input" accept=".json,application/json" hidden />
-            </label>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    (function () {
-      const TPL_STORAGE_KEY = "aleph_card_studio_templates_v1";
-
-      const RATIOS = {
-        "1:1": { w: 1080, h: 1080, label: "1:1" },
-        "4:5": { w: 1080, h: 1350, label: "4:5" },
-        "9:16": { w: 1080, h: 1920, label: "9:16" }
-      };
-
-      const PRESETS = {
-        devlog: {
-          artId: "cyber-grid",
-          text: "DEV LOG #01 🚀\nCanvas 기반 실시간 이미지 합성기",
-          xPct: 50,
-          yPct: 50,
-          textAlign: "center",
-          fontSize: 54,
-          color: "#f8fafc",
-          strokeWidth: 6,
-          bgBox: true
-        },
-        game: {
-          artId: "dungeon-core",
-          text: "PATCH NOTE v1.2 ⚔️\n신규 보스 & 카드 강화 시스템 추가",
-          xPct: 50,
-          yPct: 80,
-          textAlign: "center",
-          fontSize: 52,
-          color: "#fbbf24",
-          strokeWidth: 7,
-          bgBox: true
-        },
-        cardnews: {
-          artId: "neon-card",
-          text: "핵심 요약 카드뉴스 📌\n1. 클라이언트 100% 로컬 처리\n2. 개인정보·위치정보 0건",
-          xPct: 12,
-          yPct: 48,
-          textAlign: "left",
-          fontSize: 48,
-          color: "#38bdf8",
-          strokeWidth: 4,
-          bgBox: true
-        }
-      };
-
-      const state = {
-        ratio: "1:1",
-        artId: "cyber-grid",
-        uploadedImage: null,
-        fitMode: "cover", // 'cover' | 'contain'
-        text: "DEV LOG #01 🚀\nCanvas 기반 실시간 이미지 합성기",
-        xPct: 50,
-        yPct: 50,
-        textAlign: "center", // 'left' | 'center' | 'right'
-        fontSize: 54,
-        color: "#f8fafc",
-        strokeWidth: 6,
-        bgBox: true,
-        isDragging: false,
-        lastTextBounds: null
-      };
-
-      const canvas = document.getElementById("preview-canvas");
-      const ctx = canvas.getContext("2d");
-      const statusBanner = document.getElementById("status-banner");
-
-      function setStatus(msg, type) {
-        statusBanner.textContent = msg;
-        statusBanner.classList.remove("ok", "err");
-        if (type === "ok") statusBanner.classList.add("ok");
-        if (type === "err") statusBanner.classList.add("err");
-      }
-
-      /* 코드 생성 기본 아트 배경 3종 (외부 저작권·EXIF 메타데이터 없음) */
-      function drawBuiltInArt(c, w, h, artId) {
-        c.save();
-        if (artId === "cyber-grid") {
-          const grad = c.createLinearGradient(0, 0, w, h);
-          grad.addColorStop(0, "#0b1120");
-          grad.addColorStop(0.5, "#0f2942");
-          grad.addColorStop(1, "#091526");
-          c.fillStyle = grad;
-          c.fillRect(0, 0, w, h);
-
-          c.strokeStyle = "rgba(56, 189, 248, 0.16)";
-          c.lineWidth = 2;
-          const step = 72;
-          for (let x = 0; x <= w; x += step) {
-            c.beginPath();
-            c.moveTo(x, 0);
-            c.lineTo(x, h);
-            c.stroke();
-          }
-          for (let y = 0; y <= h; y += step) {
-            c.beginPath();
-            c.moveTo(0, y);
-            c.lineTo(w, y);
-            c.stroke();
-          }
-
-          c.strokeStyle = "#38bdf8";
-          c.lineWidth = 6;
-          c.strokeRect(36, 36, w - 72, h - 72);
-        } else if (artId === "dungeon-core") {
-          const grad = c.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-          grad.addColorStop(0, "#3b0d1e");
-          grad.addColorStop(0.55, "#17132b");
-          grad.addColorStop(1, "#090d16");
-          c.fillStyle = grad;
-          c.fillRect(0, 0, w, h);
-
-          c.strokeStyle = "rgba(251, 191, 36, 0.28)";
-          c.lineWidth = 5;
-          c.beginPath();
-          c.arc(w * 0.5, h * 0.42, Math.min(w, h) * 0.25, 0, Math.PI * 2);
-          c.stroke();
-
-          c.fillStyle = "rgba(239, 68, 68, 0.22)";
-          c.beginPath();
-          c.moveTo(w * 0.5, h * 0.24);
-          c.lineTo(w * 0.65, h * 0.42);
-          c.lineTo(w * 0.5, h * 0.6);
-          c.lineTo(w * 0.35, h * 0.42);
-          c.closePath();
-          c.fill();
-
-          c.strokeStyle = "#fbbf24";
-          c.lineWidth = 5;
-          c.strokeRect(32, 32, w - 64, h - 64);
-        } else {
-          const grad = c.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "#111827");
-          grad.addColorStop(1, "#1e1b4b");
-          c.fillStyle = grad;
-          c.fillRect(0, 0, w, h);
-
-          c.fillStyle = "rgba(56, 189, 248, 0.14)";
-          c.beginPath();
-          c.arc(w * 0.85, h * 0.15, 240, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "rgba(52, 211, 153, 0.12)";
-          c.beginPath();
-          c.arc(w * 0.15, h * 0.85, 260, 0, Math.PI * 2);
-          c.fill();
-
-          c.strokeStyle = "rgba(248, 250, 252, 0.25)";
-          c.lineWidth = 4;
-          c.strokeRect(44, 44, w - 88, h - 88);
-        }
-        c.restore();
-      }
-
-      /* 이미지 비율 맞춤 배치 (Cover / Contain, 투명 PNG 지원) */
-      function drawUploadedImage(c, img, w, h, fitMode) {
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        if (!iw || !ih) return;
-
-        const scale =
-          fitMode === "contain"
-            ? Math.min(w / iw, h / ih)
-            : Math.max(w / iw, h / ih);
-
-        const dw = iw * scale;
-        const dh = ih * scale;
-        const dx = (w - dw) / 2;
-        const dy = (h - dh) / 2;
-
-        c.drawImage(img, dx, dy, dw, dh);
-      }
-
-      /* 결정적 줄바꿈 계산 (이모지·한글·영문 혼합 대응, 미리보기와 저장본 100% 동일) */
-      function wrapTextLines(c, rawText, maxWidth) {
-        if (!rawText || rawText.trim() === "") return [];
-        const paragraphs = rawText.split(/\r?\n/);
-        const lines = [];
-
-        paragraphs.forEach((para) => {
-          if (para === "") {
-            lines.push("");
-            return;
-          }
-          const chars = Array.from(para); // 서로게이트 쌍(이모지) 분절 방지
-          let current = "";
-          for (let i = 0; i < chars.length; i++) {
-            const next = current + chars[i];
-            if (c.measureText(next).width > maxWidth && current.length > 0) {
-              lines.push(current);
-              current = chars[i];
-            } else {
-              current = next;
-            }
-          }
-          if (current.length > 0) {
-            lines.push(current);
-          }
-        });
-
-        return lines;
-      }
-
-      function renderCanvas(forExport) {
-        const dim = RATIOS[state.ratio] || RATIOS["1:1"];
-        if (canvas.width !== dim.w || canvas.height !== dim.h) {
-          canvas.width = dim.w;
-          canvas.height = dim.h;
-        }
-
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        if (state.uploadedImage) {
-          drawUploadedImage(ctx, state.uploadedImage, w, h, state.fitMode);
-        } else {
-          drawBuiltInArt(ctx, w, h, state.artId);
-        }
-
-        const fontFamily = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-        ctx.font = `800 ${state.fontSize}px ${fontFamily}`;
-        ctx.textBaseline = "top";
-        ctx.textAlign = state.textAlign;
-
-        const maxTextWidth = w * 0.86;
-        const lines = wrapTextLines(ctx, state.text, maxTextWidth);
-
-        if (lines.length === 0) {
-          state.lastTextBounds = null;
-          return;
-        }
-
-        const lineHeight = Math.round(state.fontSize * 1.28);
-        const totalHeight = lines.length * lineHeight;
-        let maxMeasuredW = 0;
-        lines.forEach((ln) => {
-          const mw = ctx.measureText(ln).width;
-          if (mw > maxMeasuredW) maxMeasuredW = mw;
-        });
-
-        const anchorX = Math.round((state.xPct / 100) * w);
-        let topY = Math.round((state.yPct / 100) * h - totalHeight / 2);
-        topY = Math.max(24, Math.min(h - totalHeight - 24, topY));
-
-        let boxLeft = anchorX;
-        if (state.textAlign === "center") boxLeft = anchorX - maxMeasuredW / 2;
-        else if (state.textAlign === "right") boxLeft = anchorX - maxMeasuredW;
-
-        const padX = 24;
-        const padY = 16;
-        const rectX = Math.max(12, boxLeft - padX);
-        const rectY = Math.max(12, topY - padY);
-        const rectW = Math.min(w - 24, maxMeasuredW + padX * 2);
-        const rectH = totalHeight + padY * 2;
-
-        state.lastTextBounds = { x: rectX, y: rectY, w: rectW, h: rectH };
-
-        if (state.bgBox) {
-          ctx.save();
-          ctx.fillStyle = "rgba(11, 17, 32, 0.74)";
-          ctx.beginPath();
-          if (typeof ctx.roundRect === "function") {
-            ctx.roundRect(rectX, rectY, rectW, rectH, 16);
-          } else {
-            ctx.rect(rectX, rectY, rectW, rectH);
-          }
-          ctx.fill();
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.lineJoin = "round";
-        ctx.miterLimit = 2;
-        lines.forEach((ln, idx) => {
-          const ly = topY + idx * lineHeight;
-          if (state.strokeWidth > 0) {
-            ctx.strokeStyle = "#080d1a";
-            ctx.lineWidth = state.strokeWidth;
-            ctx.strokeText(ln, anchorX, ly);
-          }
-          ctx.fillStyle = state.color;
-          ctx.fillText(ln, anchorX, ly);
-        });
-        ctx.restore();
-
-        if (!forExport && state.isDragging) {
-          ctx.save();
-          ctx.strokeStyle = "#fbbf24";
-          ctx.lineWidth = 4;
-          ctx.setLineDash([12, 8]);
-          ctx.strokeRect(rectX, rectY, rectW, rectH);
-          ctx.restore();
-        }
-      }
-
-      function syncControlsFromState() {
-        document.querySelectorAll("#ratio-group button").forEach((b) => {
-          b.classList.toggle("active", b.dataset.ratio === state.ratio);
-        });
-        document.querySelectorAll("#art-group button").forEach((b) => {
-          b.classList.toggle("active", !state.uploadedImage && b.dataset.art === state.artId);
-        });
-        document.getElementById("btn-fit-cover").classList.toggle("active", state.fitMode === "cover");
-        document.getElementById("btn-fit-contain").classList.toggle("active", state.fitMode === "contain");
-
-        document.querySelectorAll("[data-align-h]").forEach((b) => {
-          b.classList.toggle("active", b.dataset.alignH === state.textAlign);
-        });
-
-        document.getElementById("text-input").value = state.text;
-        document.getElementById("pos-x").value = String(state.xPct);
-        document.getElementById("pos-y").value = String(state.yPct);
-        document.getElementById("val-x").textContent = `${state.xPct}%`;
-        document.getElementById("val-y").textContent = `${state.yPct}%`;
-
-        document.getElementById("font-size").value = String(state.fontSize);
-        document.getElementById("val-size").textContent = `${state.fontSize}px`;
-
-        document.getElementById("stroke-width").value = String(state.strokeWidth);
-        document.getElementById("val-stroke").textContent = `${state.strokeWidth}px`;
-
-        document.getElementById("text-color").value = state.color;
-        const boxBtn = document.getElementById("btn-toggle-box");
-        boxBtn.textContent = `반투명 박스: ${state.bgBox ? "ON" : "OFF"}`;
-        boxBtn.classList.toggle("active", state.bgBox);
-
-        const dim = RATIOS[state.ratio];
-        document.getElementById("canvas-dim-label").textContent = `출력 해상도: ${dim.w} × ${dim.h} px (${dim.label})`;
-      }
-
-      /* PNG / JPEG 파일 검증 및 로드 (지원하지 않는 형식 거부 및 기존 작업 보존) */
-      function handleImageFile(file) {
-        if (!file) return;
-        const allowedMimes = ["image/png", "image/jpeg"];
-        if (!allowedMimes.includes(file.type)) {
-          setStatus(
-            `거부됨: 지원하지 않는 파일 형식(${file.type || "알 수 없음"})입니다. PNG 또는 JPEG만 허용되며 기존 작업은 유지됩니다.`,
-            "err"
-          );
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const buf = ev.target.result;
-          const bytes = new Uint8Array(buf);
-          const isPng =
-            bytes.length >= 4 &&
-            bytes[0] === 0x89 &&
-            bytes[1] === 0x50 &&
-            bytes[2] === 0x4e &&
-            bytes[3] === 0x47;
-          const isJpeg =
-            bytes.length >= 3 &&
-            bytes[0] === 0xff &&
-            bytes[1] === 0xd8 &&
-            bytes[2] === 0xff;
-
-          if (!isPng && !isJpeg) {
-            setStatus(
-              "거부됨: 확장자와 실제 파일 헤더가 PNG/JPEG 규격과 다릅니다. 기존 작업 내용이 유지됩니다.",
-              "err"
-            );
-            return;
-          }
-
-          const blob = new Blob([buf], { type: isPng ? "image/png" : "image/jpeg" });
-          const url = URL.createObjectURL(blob);
-          const img = new Image();
-          img.onload = function () {
-            URL.revokeObjectURL(url);
-            state.uploadedImage = img;
-            syncControlsFromState();
-            renderCanvas(false);
-            setStatus(
-              `이미지 로드 완료 (${isPng ? "PNG" : "JPEG"} · ${img.naturalWidth}×${img.naturalHeight}px)`,
-              "ok"
-            );
-          };
-          img.onerror = function () {
-            URL.revokeObjectURL(url);
-            setStatus("거부됨: 손상된 이미지 파일입니다. 기존 작업 내용이 유지됩니다.", "err");
-          };
-          img.src = url;
-        };
-        reader.onerror = function () {
-          setStatus("거부됨: 파일을 읽을 수 없습니다. 기존 작업 내용이 유지됩니다.", "err");
-        };
-        reader.readAsArrayBuffer(file);
-      }
-
-      /* 템플릿 CRUD & JSON 유효성 검증 */
-      let templates = [];
-
-      function isValidTemplateItem(item) {
-        if (!item || typeof item !== "object" || Array.isArray(item)) return false;
-        const hasStrings =
-          typeof item.id === "string" &&
-          item.id.trim().length > 0 &&
-          typeof item.name === "string" &&
-          item.name.trim().length > 0 &&
-          typeof item.ratio === "string" &&
-          Boolean(RATIOS[item.ratio]) &&
-          typeof item.text === "string" &&
-          typeof item.color === "string" &&
-          /^#[0-9a-fA-F]{6}$/.test(item.color);
-
-        const hasNumbers =
-          typeof item.xPct === "number" &&
-          item.xPct >= 0 &&
-          item.xPct <= 100 &&
-          typeof item.yPct === "number" &&
-          item.yPct >= 0 &&
-          item.yPct <= 100 &&
-          typeof item.fontSize === "number" &&
-          item.fontSize >= 12 &&
-          item.fontSize <= 200;
-
-        return hasStrings && hasNumbers;
-      }
-
-      function loadTemplatesFromStorage() {
-        try {
-          const raw = localStorage.getItem(TPL_STORAGE_KEY);
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed.filter(isValidTemplateItem);
-        } catch (_e) {
-          return [];
-        }
-      }
-
-      function saveTemplatesToStorage() {
-        try {
-          localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(templates));
-        } catch (_e) {}
-      }
-
-      function renderTemplateList() {
-        const listEl = document.getElementById("template-list");
-        document.getElementById("tpl-count").textContent = `${templates.length}개 저장됨`;
-        listEl.innerHTML = "";
-
-        if (templates.length === 0) {
-          const empty = document.createElement("div");
-          empty.style.fontSize = "11.5px";
-          empty.style.color = "var(--text-muted)";
-          empty.style.padding = "6px 2px";
-          empty.textContent = "저장된 템플릿이 없습니다. 위 입력창에 이름을 적고 [+ 생성]을 눌러 추가하세요.";
-          listEl.appendChild(empty);
-          return;
-        }
-
-        templates.forEach((tpl) => {
-          const row = document.createElement("div");
-          row.className = "tpl-item";
-          row.dataset.tplId = tpl.id;
-
-          const meta = document.createElement("div");
-          meta.className = "tpl-meta";
-          meta.innerHTML = `<strong>${escapeHtml(tpl.name)}</strong> <span>(${tpl.ratio} · ${tpl.fontSize}px)</span>`;
-
-          const actions = document.createElement("div");
-          actions.className = "tpl-actions";
-          actions.innerHTML = `
-            <button type="button" data-tpl-action="load" title="이 템플릿 불러오기">불러오기</button>
-            <button type="button" data-tpl-action="update" title="현재 편집 상태로 수정">수정</button>
-            <button type="button" data-tpl-action="delete" class="danger" title="이 템플릿 삭제">삭제</button>
-          `;
-
-          row.appendChild(meta);
-          row.appendChild(actions);
-          listEl.appendChild(row);
-        });
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function createTemplate() {
-        const nameInput = document.getElementById("tpl-name-input");
-        const name = nameInput.value.trim();
-        if (!name) {
-          setStatus("템플릿 이름을 입력한 뒤 [+ 생성] 버튼을 눌러주세요.", "err");
-          return;
-        }
-        const id = "tpl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-        templates.push({
-          id,
-          name,
-          ratio: state.ratio,
-          artId: state.artId,
-          text: state.text,
-          xPct: state.xPct,
-          yPct: state.yPct,
-          textAlign: state.textAlign,
-          fontSize: state.fontSize,
-          color: state.color,
-          strokeWidth: state.strokeWidth,
-          bgBox: state.bgBox
-        });
-        saveTemplatesToStorage();
-        renderTemplateList();
-        nameInput.value = "";
-        setStatus(`템플릿 [${name}] 생성 완료 (새로고침 후에도 유지됩니다)`, "ok");
-      }
-
-      function importTemplatesFromJsonString(rawJson) {
-        if (!rawJson || rawJson.trim() === "") {
-          setStatus("JSON 가져오기 실패: 입력된 JSON 데이터가 비어 있습니다. 기존 템플릿이 유지됩니다.", "err");
-          return;
-        }
-        let parsed;
-        try {
-          parsed = JSON.parse(rawJson);
-        } catch (_err) {
-          setStatus("JSON 구문 오류: 올바른 JSON 형식이 아닙니다. 저장 전에 거부되었으며 기존 템플릿이 유지됩니다.", "err");
-          return;
-        }
-
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          setStatus("JSON 구조 오류: 템플릿 객체 배열([...]) 형식이어야 합니다. 기존 템플릿이 유지됩니다.", "err");
-          return;
-        }
-
-        for (let i = 0; i < parsed.length; i++) {
-          if (!isValidTemplateItem(parsed[i])) {
-            setStatus(
-              `JSON 필수 항목 누락 또는 형식 오류 (${i + 1}번째 항목: id, name, ratio, text, xPct, yPct, fontSize, color 필수). 기존 템플릿이 유지됩니다.`,
-              "err"
-            );
-            return;
-          }
-        }
-
-        templates = parsed.map((item) => ({
-          id: item.id,
-          name: item.name,
-          ratio: item.ratio,
-          artId: item.artId || "cyber-grid",
-          text: item.text,
-          xPct: item.xPct,
-          yPct: item.yPct,
-          textAlign: ["left", "center", "right"].includes(item.textAlign) ? item.textAlign : "center",
-          fontSize: item.fontSize,
-          color: item.color,
-          strokeWidth: typeof item.strokeWidth === "number" ? item.strokeWidth : 6,
-          bgBox: typeof item.bgBox === "boolean" ? item.bgBox : true
-        }));
-
-        saveTemplatesToStorage();
-        renderTemplateList();
-        setStatus(`JSON 복원 성공: ${templates.length}개의 템플릿을 안전하게 불러왔습니다.`, "ok");
-      }
-
-      /* 이벤트 바인딩 */
-      document.getElementById("ratio-group").addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-ratio]");
-        if (!btn) return;
-        state.ratio = btn.dataset.ratio;
-        syncControlsFromState();
-        renderCanvas(false);
-      });
-
-      document.getElementById("image-input").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        handleImageFile(file);
-        e.target.value = "";
-      });
-
-      document.getElementById("btn-fit-cover").addEventListener("click", () => {
-        state.fitMode = "cover";
-        syncControlsFromState();
-        renderCanvas(false);
-      });
-
-      document.getElementById("btn-fit-contain").addEventListener("click", () => {
-        state.fitMode = "contain";
-        syncControlsFromState();
-        renderCanvas(false);
-      });
-
-      document.getElementById("art-group").addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-art]");
-        if (!btn) return;
-        state.uploadedImage = null;
-        state.artId = btn.dataset.art;
-        syncControlsFromState();
-        renderCanvas(false);
-        setStatus(`기본 아트 배경 [${btn.textContent}] 적용됨 (메타데이터 0건)`, "ok");
-      });
-
-      document.querySelectorAll("[data-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = PRESETS[btn.dataset.preset];
-          if (!p) return;
-          state.uploadedImage = null;
-          Object.assign(state, p);
-          syncControlsFromState();
-          renderCanvas(false);
-          setStatus(`프리셋 [${btn.textContent}] 적용 완료`, "ok");
-        });
-      });
-
-      document.getElementById("text-input").addEventListener("input", (e) => {
-        state.text = e.target.value;
-        renderCanvas(false);
-      });
-
-      document.querySelectorAll("[data-align-h]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const h = btn.dataset.alignH;
-          state.textAlign = h;
-          state.xPct = h === "left" ? 10 : h === "right" ? 90 : 50;
-          syncControlsFromState();
-          renderCanvas(false);
-        });
-      });
-
-      document.querySelectorAll("[data-align-v]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const v = btn.dataset.alignV;
-          state.yPct = v === "top" ? 14 : v === "bottom" ? 84 : 50;
-          syncControlsFromState();
-          renderCanvas(false);
-        });
-      });
-
-      document.getElementById("pos-x").addEventListener("input", (e) => {
-        state.xPct = Number(e.target.value);
-        document.getElementById("val-x").textContent = `${state.xPct}%`;
-        renderCanvas(false);
-      });
-
-      document.getElementById("pos-y").addEventListener("input", (e) => {
-        state.yPct = Number(e.target.value);
-        document.getElementById("val-y").textContent = `${state.yPct}%`;
-        renderCanvas(false);
-      });
-
-      document.getElementById("font-size").addEventListener("input", (e) => {
-        state.fontSize = Number(e.target.value);
-        document.getElementById("val-size").textContent = `${state.fontSize}px`;
-        renderCanvas(false);
-      });
-
-      document.getElementById("stroke-width").addEventListener("input", (e) => {
-        state.strokeWidth = Number(e.target.value);
-        document.getElementById("val-stroke").textContent = `${state.strokeWidth}px`;
-        renderCanvas(false);
-      });
-
-      document.getElementById("text-color").addEventListener("input", (e) => {
-        state.color = e.target.value;
-        renderCanvas(false);
-      });
-
-      document.querySelectorAll(".swatch").forEach((sw) => {
-        sw.addEventListener("click", () => {
-          state.color = sw.dataset.color;
-          document.getElementById("text-color").value = state.color;
-          renderCanvas(false);
-        });
-      });
-
-      document.getElementById("btn-toggle-box").addEventListener("click", () => {
-        state.bgBox = !state.bgBox;
-        syncControlsFromState();
-        renderCanvas(false);
-      });
-
-      /* 캔버스 직접 드래그 이동 */
-      function updatePositionFromPointer(e) {
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const relX = ((e.clientX - rect.left) / rect.width) * 100;
-        const relY = ((e.clientY - rect.top) / rect.height) * 100;
-        state.xPct = Math.round(Math.max(5, Math.min(95, relX)));
-        state.yPct = Math.round(Math.max(8, Math.min(92, relY)));
-        syncControlsFromState();
-        renderCanvas(false);
-      }
-
-      canvas.addEventListener("pointerdown", (e) => {
-        state.isDragging = true;
-        canvas.classList.add("dragging");
-        canvas.setPointerCapture(e.pointerId);
-        updatePositionFromPointer(e);
-      });
-
-      canvas.addEventListener("pointermove", (e) => {
-        if (!state.isDragging) return;
-        updatePositionFromPointer(e);
-      });
-
-      function endDrag(e) {
-        if (!state.isDragging) return;
-        state.isDragging = false;
-        canvas.classList.remove("dragging");
-        try {
-          canvas.releasePointerCapture(e.pointerId);
-        } catch (_err) {}
-        renderCanvas(false);
-      }
-
-      canvas.addEventListener("pointerup", endDrag);
-      canvas.addEventListener("pointercancel", endDrag);
-
-      /* 다운로드 (PNG / JPEG - Canvas 렌더링으로 EXIF 위치정보 자동 제거) */
-      function downloadImage(format) {
-        renderCanvas(true);
-        const mime = format === "jpeg" ? "image/jpeg" : "image/png";
-        const ext = format === "jpeg" ? "jpg" : "png";
-        const ratioTag = state.ratio.replace(":", "x");
-        const dataUrl = canvas.toDataURL(mime, 0.94);
-
-        const link = document.createElement("a");
-        link.download = `card_${ratioTag}_${Date.now()}.${ext}`;
-        link.href = dataUrl;
-        link.click();
-
-        renderCanvas(false);
-        setStatus(`${ext.toUpperCase()} 파일 다운로드 완료 (${canvas.width}×${canvas.height}px · 위치 메타데이터 0건)`, "ok");
-      }
-
-      document.getElementById("btn-download-png").addEventListener("click", () => downloadImage("png"));
-      document.getElementById("btn-download-jpg").addEventListener("click", () => downloadImage("jpeg"));
-
-      /* 템플릿 CRUD 이벤트 */
-      document.getElementById("btn-create-tpl").addEventListener("click", createTemplate);
-
-      document.getElementById("template-list").addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-tpl-action]");
-        if (!btn) return;
-        const itemEl = btn.closest(".tpl-item");
-        const id = itemEl && itemEl.dataset.tplId;
-        const idx = templates.findIndex((t) => t.id === id);
-        if (idx === -1) return;
-
-        const action = btn.dataset.tplAction;
-        const target = templates[idx];
-
-        if (action === "load") {
-          state.uploadedImage = null;
-          state.ratio = target.ratio;
-          state.artId = target.artId || "cyber-grid";
-          state.text = target.text;
-          state.xPct = target.xPct;
-          state.yPct = target.yPct;
-          state.textAlign = target.textAlign || "center";
-          state.fontSize = target.fontSize;
-          state.color = target.color;
-          state.strokeWidth = typeof target.strokeWidth === "number" ? target.strokeWidth : 6;
-          state.bgBox = typeof target.bgBox === "boolean" ? target.bgBox : true;
-          syncControlsFromState();
-          renderCanvas(false);
-          setStatus(`템플릿 [${target.name}] 불러오기 완료`, "ok");
-        } else if (action === "update") {
-          const renameInput = document.getElementById("tpl-name-input").value.trim();
-          templates[idx] = Object.assign({}, target, {
-            name: renameInput || target.name,
-            ratio: state.ratio,
-            artId: state.artId,
-            text: state.text,
-            xPct: state.xPct,
-            yPct: state.yPct,
-            textAlign: state.textAlign,
-            fontSize: state.fontSize,
-            color: state.color,
-            strokeWidth: state.strokeWidth,
-            bgBox: state.bgBox
-          });
-          document.getElementById("tpl-name-input").value = "";
-          saveTemplatesToStorage();
-          renderTemplateList();
-          setStatus(`템플릿 [${templates[idx].name}] 수정 완료`, "ok");
-        } else if (action === "delete") {
-          const removedName = target.name;
-          templates.splice(idx, 1);
-          saveTemplatesToStorage();
-          renderTemplateList();
-          setStatus(`템플릿 [${removedName}] 삭제 완료`, "ok");
-        }
-      });
-
-      /* JSON 내보내기 / 가져오기 */
-      document.getElementById("btn-export-json").addEventListener("click", () => {
-        const jsonStr = JSON.stringify(templates, null, 2);
-        document.getElementById("json-input").value = jsonStr;
-        const blob = new Blob([jsonStr], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `card_templates_${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        setStatus(`템플릿 ${templates.length}개를 JSON으로 내보냈습니다.`, "ok");
-      });
-
-      document.getElementById("btn-import-json-text").addEventListener("click", () => {
-        const raw = document.getElementById("json-input").value;
-        importTemplatesFromJsonString(raw);
-      });
-
-      document.getElementById("json-file-input").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          document.getElementById("json-input").value = ev.target.result;
-          importTemplatesFromJsonString(ev.target.result);
-        };
-        reader.readAsText(file, "UTF-8");
-        e.target.value = "";
-      });
-
-      /* 초기 실행 */
-      templates = loadTemplatesFromStorage();
-      renderTemplateList();
-      syncControlsFromState();
-      renderCanvas(false);
-    })();
-  </script>
-</body>
-</html>
+        <footer class="ps-statusbar">
+          <span id="status-dim">문서: 1080 × 1080 px | 72 ppi | RGB/8</span>
+          <span id="status-zoom">배율: 100% · 좌표: (50%, 50%)</span>
+          <span style="color: var(--emerald);">EXIF 위치 메타데이터: 0건</span>
+        </footer>
+      </main>
+
+      <!-- 우측 포토샵 도킹 패널 -->
+      <aside class="ps-rightdock" aria-label="속성 및 레이어 패널">
+        <!-- 패널
