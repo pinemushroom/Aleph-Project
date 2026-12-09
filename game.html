@@ -3,252 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MINI SPIRE - 5단계 덱빌딩 로그라이트</title>
+  <title>MINI SPIRE · ARCADE TCG EDITION</title>
   <link rel="icon" href="data:," />
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --panel-light: #1b2640;
-      --border: #334155;
+      --navy-bg: #060a18;
+      --navy-panel: #0d1530;
+      --navy-card: #131f45;
+      --cyan: #00f5d4;
+      --magenta: #ff2a85;
+      --gold: #ffd166;
+      --emerald: #34d399;
       --text: #f8fafc;
-      --text-muted: #cbd5e1;
-      --accent: #38bdf8;
-      --hp: #ef4444;
-      --block: #3b82f6;
-      --energy: #f59e0b;
-      --success: #22c55e;
-      --focus: #fbbf24;
+      --muted: #94a3b8;
+      --border: #283b75;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      background-color: var(--bg);
+      background-color: var(--navy-bg);
       background-image:
-        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.1), transparent 40%),
-        radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.08), transparent 40%);
+        radial-gradient(circle at 50% 0%, rgba(0, 245, 212, 0.12), transparent 55%),
+        linear-gradient(rgba(0, 245, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 212, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
-      line-height: 1.4;
+      line-height: 1.38;
+      overflow-x: hidden;
     }
 
-    .app {
-      max-width: 1280px;
+    body:not(.reduce-motion)::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.13) 0px,
+        rgba(0, 0, 0, 0.13) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .cabinet {
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 10px 16px;
+      padding: 8px 14px 14px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .top-bar {
+    /* 상단 아케이드 HUD */
+    .arcade-hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      background: var(--navy-panel);
+      border: 2px solid var(--cyan);
       border-radius: 10px;
-      padding: 8px 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      padding: 7px 12px;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.16);
     }
 
-    .title-group {
+    .hud-left, .hud-right {
       display: flex;
       align-items: center;
+      gap: 7px;
       flex-wrap: wrap;
-      gap: 8px;
     }
 
-    .back-link {
-      color: #7dd3fc;
+    .nav-pill {
       text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 4px 9px;
+      color: var(--cyan);
+      background: var(--navy-card);
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: var(--panel-light);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
     }
 
-    .back-link:hover {
-      border-color: var(--accent);
-      background: #273554;
-    }
-
-    .back-link:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 2px;
+    .nav-pill:hover {
+      border-color: var(--cyan);
     }
 
     h1 {
       margin: 0;
-      font-size: 17.5px;
-      color: var(--accent);
-      letter-spacing: -0.01em;
+      font-size: 17px;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
     }
 
-    .record-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 12px;
-    }
-
-    .badge {
-      background: var(--panel-light);
-      border: 1px solid var(--border);
+    .stat-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
       padding: 3px 8px;
-      border-radius: 6px;
+      border-radius: 5px;
+      background: #080e24;
+      border: 1px solid var(--border);
       color: var(--text);
     }
 
-    .badge.status-warn {
-      border-color: var(--energy);
-      color: #fde68a;
+    .stat-chip.storage-ok {
+      border-color: var(--emerald);
+      color: #a7f3d0;
     }
 
-    .controls-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .stat-chip.storage-warn {
+      border-color: var(--gold);
+      color: #fde68a;
     }
 
     button {
       font-family: inherit;
       cursor: pointer;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--panel-light);
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--navy-card);
       color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       padding: 5px 10px;
-      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+      transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
     }
 
     button:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: #273554;
+      border-color: var(--cyan);
+      background: #1b2c61;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px);
     }
 
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     button:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 2px;
+      outline: 3px solid var(--gold);
+      outline-offset: 1px;
     }
 
-    button.active-opt {
-      background: #0369a1;
-      border-color: var(--accent);
+    .btn-danger {
+      border-color: var(--magenta);
+      color: #fbcfe8;
     }
 
-    button.danger-btn {
-      border-color: #991b1b;
-      color: #fecaca;
-    }
-
-    .guide-bar {
+    /* 규칙 & 단축키 바 */
+    .rule-strip {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      background: var(--panel);
+      gap: 6px;
+      background: rgba(13, 21, 48, 0.85);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      color: var(--text-muted);
+      padding: 5px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
     }
 
-    .guide-bar strong {
-      color: var(--text);
-    }
-
-    .arena {
+    /* 중앙 전투 아레나 (플레이어 - 로그 - 적) */
+    .arena-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr 1fr;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      min-height: 222px;
-      position: relative;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      gap: 10px;
     }
 
-    .combatant-box {
-      position: relative;
-      background: linear-gradient(180deg, var(--panel-light), #151f36);
-      border: 1px solid var(--border);
+    .fighter-box {
+      background: var(--navy-panel);
+      border: 2px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 8px;
+      position: relative;
     }
 
-    .combatant-header {
+    .fighter-box.player-box {
+      border-color: rgba(0, 245, 212, 0.55);
+    }
+
+    .fighter-box.enemy-box {
+      border-color: rgba(255, 42, 133, 0.6);
+    }
+
+    .fighter-box.hit-shake {
+      animation: hitShake 0.28s ease;
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .fighter-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
     }
 
-    .combatant-header h2 {
-      margin: 0;
+    .fighter-name {
       font-size: 15px;
+      font-weight: 800;
+      color: var(--cyan);
     }
 
-    .unit-visual-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 4px 0;
-    }
-
-    .avatar-frame {
-      width: 66px;
-      height: 66px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: idleFloat 2.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes idleFloat {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-3px); }
-    }
-
-    .unit-bars {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .enemy-box .fighter-name {
+      color: var(--magenta);
     }
 
     .hp-bar-wrap {
       width: 100%;
-      height: 18px;
-      background: #0b1120;
-      border: 1px solid #7f1d1d;
+      height: 14px;
+      background: #050814;
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
       position: relative;
@@ -256,576 +244,566 @@
 
     .hp-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #dc2626, #f87171);
+      background: linear-gradient(90deg, #ef4444, #f97316);
       transition: width 0.25s ease;
     }
 
-    .hp-bar-text {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    .player-box .hp-bar-fill {
+      background: linear-gradient(90deg, #00f5d4, #10b981);
     }
 
-    .stat-row {
+    .badges-row {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      font-size: 12.5px;
-      font-weight: 700;
+      align-items: center;
     }
 
-    .block-pill {
-      background: rgba(59, 130, 246, 0.22);
-      border: 1px solid var(--block);
-      color: #bfdbfe;
-      padding: 2px 8px;
+    .badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
       border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--navy-card);
     }
 
-    .energy-pill {
-      background: rgba(245, 158, 11, 0.22);
-      border: 1px solid var(--energy);
-      color: #fde68a;
-      padding: 2px 8px;
-      border-radius: 6px;
+    .badge.energy {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.12);
+    }
+
+    .badge.block {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 245, 212, 0.12);
+    }
+
+    .badge.vuln {
+      border-color: var(--magenta);
+      color: #f9a8d4;
+      background: rgba(255, 42, 133, 0.18);
     }
 
     .intent-box {
-      background: #0b1120;
-      border: 1px solid #f59e0b;
-      border-radius: 7px;
-      padding: 6px 10px;
       font-size: 12.5px;
-      color: #fde68a;
-      margin-top: 6px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(255, 42, 133, 0.12);
+      border: 1px solid var(--magenta);
+      color: #fbcfe8;
     }
 
-    .float-popup {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      font-size: 15px;
-      font-weight: 900;
-      color: #fbbf24;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-      pointer-events: none;
-      animation: popRise 0.7s ease-out forwards;
+    .hint-box {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(0, 245, 212, 0.08);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      color: #cbd5e1;
     }
 
-    @keyframes popRise {
-      0% { opacity: 1; transform: translateY(0) scale(0.95); }
-      100% { opacity: 0; transform: translateY(-22px) scale(1.08); }
-    }
-
-    .center-status {
+    /* 중앙 전투 로그 터미널 */
+    .battle-log-box {
+      background: #040712;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
+      gap: 6px;
     }
 
-    .stage-banner {
+    .stage-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
       border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-    }
-
-    .stage-track {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      margin: 6px 0;
-    }
-
-    .stage-node {
-      flex: 1;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 0;
-      border-radius: 5px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: #94a3b8;
-    }
-
-    .stage-node.done {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: var(--success);
-      color: #86efac;
-    }
-
-    .stage-node.current {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--accent);
-      color: #ffffff;
+      padding-bottom: 4px;
     }
 
     .log-list {
-      margin: 4px 0 0 0;
-      padding-left: 16px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .log-list li {
-      margin-bottom: 2px;
-    }
-
-    .log-list li:first-child {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .modal-panel {
-      background: var(--panel);
-      border: 2px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .modal-panel.visible {
-      display: flex;
-    }
-
-    .modal-panel h2 {
       margin: 0;
-      font-size: 15.5px;
-      color: var(--accent);
-    }
-
-    .reward-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .reward-btn {
-      text-align: left;
-      padding: 9px 12px;
-      background: var(--panel-light);
-      border: 1px solid var(--accent);
+      padding-left: 16px;
+      height: 92px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: #cbd5e1;
       display: flex;
       flex-direction: column;
       gap: 3px;
     }
 
-    .reward-btn strong {
-      font-size: 13.5px;
-      color: #fde68a;
-    }
-
-    .reward-btn span {
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-muted);
-    }
-
-    .hand-section {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    /* 하단 TCG 카드 테이블 */
+    .card-table {
+      background: radial-gradient(circle at 50% 35%, #13214a 0%, #091026 100%);
+      border: 2px solid var(--cyan);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 10px 14px 14px 14px;
+      box-shadow: inset 0 0 32px rgba(0, 245, 212, 0.1);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .deck-bar {
+    .table-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 12.5px;
-    }
-
-    .deck-counts {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .end-turn-btn {
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
-      border-color: var(--accent);
-      color: #ffffff;
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      color: #04101e;
+      border: none;
       font-size: 13.5px;
-      font-weight: 700;
-      padding: 6px 16px;
+      font-weight: 900;
+      padding: 7px 18px;
+      border-radius: 8px;
+      box-shadow: 0 4px 0 #0e7490;
     }
 
     .end-turn-btn:hover:not(:disabled) {
-      background: #0369a1;
+      background: #67e8f9;
     }
 
-    .hand-grid {
+    .hand-stage {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: 104px minmax(0, 1fr) 104px;
+      align-items: center;
       gap: 10px;
-      min-height: 152px;
+      min-height: 238px;
     }
 
-    .card-btn {
-      background: linear-gradient(180deg, #1e293b, #131c31);
-      border: 2px solid var(--border);
+    /* 덱 / 버린 더미 카드 스택 시각화 */
+    .pile-stack {
+      height: 152px;
       border-radius: 10px;
-      padding: 10px;
-      text-align: left;
+      background: repeating-linear-gradient(
+        45deg,
+        #111c3d,
+        #111c3d 8px,
+        #192957 8px,
+        #192957 16px
+      );
+      border: 2px solid var(--cyan);
+      box-shadow: 4px 4px 0 #040712, 7px 7px 0 var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      user-select: none;
+    }
+
+    .pile-stack.discard {
+      border-color: var(--magenta);
+      box-shadow: -4px 4px 0 #040712, -7px 7px 0 var(--border);
+    }
+
+    .pile-count {
+      font-family: ui-monospace, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    /* 손패 부채꼴 트레이 */
+    .hand-tray {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      perspective: 900px;
+      padding: 6px 4px;
+    }
+
+    /* 트레이딩 카드 본체 */
+    .tcg-card {
+      width: 162px;
+      height: 226px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, #1b2b5e 0%, #0d1530 60%, #080d20 100%);
+      border: 2.5px solid var(--cyan);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+      padding: 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 148px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      overflow: hidden;
     }
 
-    .card-btn:hover:not(:disabled) {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.25);
+    .tcg-card.type-attack {
+      border-color: var(--magenta);
     }
 
-    .card-btn.upgraded {
-      border-color: #22c55e;
-      background: linear-gradient(180deg, #143326, #131c31);
+    .tcg-card.type-skill {
+      border-color: var(--cyan);
+    }
+
+    .tcg-card.type-tactic {
+      border-color: var(--gold);
+    }
+
+    .tcg-card.upgraded {
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.45), 0 10px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .tcg-card.unplayable {
+      opacity: 0.46;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+    }
+
+    /* 홀로그램 반사광 레이어 */
+    .tcg-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 30%),
+        rgba(255, 255, 255, 0.24),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .tcg-card:hover:not(.unplayable)::before {
+      opacity: 1;
+    }
+
+    .tcg-card:hover:not(.unplayable) {
+      z-index: 15;
+      box-shadow: 0 16px 32px rgba(0, 245, 212, 0.35);
     }
 
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
     }
 
-    .card-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .card-btn.upgraded .card-name {
-      color: #86efac;
-    }
-
-    .card-cost {
-      background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b);
-      color: #0f172a;
+    .cost-orb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      border: 2px solid #ffffff;
+      color: #060a18;
+      font-family: ui-monospace, monospace;
       font-weight: 900;
-      font-size: 12.5px;
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
+      font-size: 14px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 999px;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
 
-    .card-type {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 7px;
+    .card-type-tag {
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
       border-radius: 4px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      margin: 5px 0;
+      background: rgba(6, 10, 24, 0.8);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
     }
 
-    .card-type.atk {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
+    .card-art-frame {
+      height: 76px;
+      border-radius: 7px;
+      background: #060a18;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      text-align: center;
+      color: #ffffff;
+      background: rgba(6, 10, 24, 0.75);
+      border-radius: 5px;
+      padding: 2px 4px;
+    }
+
+    .tcg-card.upgraded .card-title {
+      color: var(--emerald);
     }
 
     .card-desc {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin: 0;
+      font-size: 11.5px;
+      text-align: center;
+      color: #e2e8f0;
+      line-height: 1.3;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .card-key {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 6px;
-      border-top: 1px solid rgba(71, 85, 105, 0.5);
-      padding-top: 4px;
+    .card-key-hint {
+      text-align: center;
+      font-family: ui-monospace, monospace;
+      font-size: 10.5px;
+      color: var(--gold);
+      opacity: 0.9;
     }
 
-    @keyframes hitShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
+    /* 보상 / 일시정지 / 종료 오버레이 모달 */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
     }
 
-    .fx-shake {
-      animation: hitShake 0.22s ease-in-out 2;
+    .overlay-backdrop.open {
+      display: flex;
     }
 
-    .fx-victory {
-      border-color: var(--success) !important;
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4);
+    .modal-panel {
+      max-width: 760px;
+      width: 100%;
+      background: var(--navy-panel);
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 0 36px rgba(255, 209, 102, 0.25);
+      text-align: center;
     }
 
-    .fx-defeat {
-      border-color: var(--hp) !important;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4);
+    .reward-cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 16px 0;
     }
 
-    .no-motion * {
-      animation: none !important;
-      transition: none !important;
+    .float-dmg {
+      position: fixed;
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--gold);
+      text-shadow: 0 2px 6px #000;
+      pointer-events: none;
+      z-index: 95;
+      animation: floatUp 0.7s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+    }
+
+    @media (max-width: 960px) {
+      .arena-grid { grid-template-columns: 1fr; }
+      .hand-stage { grid-template-columns: 1fr; }
+      .pile-stack { height: auto; flex-direction: row; gap: 10px; }
     }
   </style>
 </head>
 <body>
-  <div class="app" id="app-root">
-    <header class="top-bar">
-      <div class="title-group">
-        <a href="./index.html" class="back-link">← 소개로</a>
-        <h1>MINI SPIRE</h1>
-        <div class="record-badges" aria-label="누적 기록 및 저장 상태">
-          <span class="badge" id="rec-best">최고 도달: 1단계</span>
-          <span class="badge" id="rec-clear">클리어: 0회</span>
-          <span class="badge" id="rec-score">최고 점수: 0</span>
-          <span class="badge" id="save-status">저장: 확인 중</span>
-        </div>
+  <div class="cabinet">
+    <header class="arcade-hud">
+      <div class="hud-left">
+        <a href="./index.html" class="nav-pill">← 아케이드 홈</a>
+        <a href="./editor.html" class="nav-pill">에디터 ▶</a>
+        <h1>MINI SPIRE · TCG ARCADE</h1>
+        <span class="stat-chip" id="stat-best-stage">최고 도달: 1단계</span>
+        <span class="stat-chip" id="stat-clears">클리어: 0회</span>
+        <span class="stat-chip" id="stat-best-score">최고 점수: 0</span>
+        <span class="stat-chip storage-ok" id="stat-storage">저장: 확인 중</span>
       </div>
-
-      <div class="controls-group" role="toolbar" aria-label="게임 설정 및 제어">
+      <div class="hud-right">
         <button type="button" id="btn-mute">음소거: OFF</button>
         <button type="button" id="btn-motion">움직임 줄이기: OFF</button>
         <button type="button" id="btn-pause">일시정지 (P)</button>
         <button type="button" id="btn-restart">새 판 시작 (R)</button>
-        <button type="button" id="btn-reset-save" class="danger-btn">기록 초기화</button>
+        <button type="button" class="btn-danger" id="btn-reset-save">기록 초기화</button>
       </div>
     </header>
 
-    <section class="guide-bar" aria-label="게임 규칙 및 조작법">
-      <div>
-        <strong>[규칙]</strong> 매 턴 에너지 3으로 카드를 사용해 적을 쓰러뜨리고 5단계 보스를 처치하면 승리합니다(HP 0 시 패배).
-      </div>
-      <div>
-        <strong>[조작]</strong> 카드 클릭 또는 <strong>1~5</strong> · 턴 종료 <strong>E / Space</strong> · 일시정지 <strong>P</strong> · 재시작 <strong>R</strong>
-      </div>
-    </section>
+    <div class="rule-strip">
+      <span><strong>[규칙]</strong> 매 턴 에너지 3으로 카드를 사용해 5단계 보스를 격파하세요 (HP 0 시 패배). 승리 후 카드 추가·강화·휴식을 선택합니다.</span>
+      <span><strong>[조작]</strong> 카드 클릭 / 숫자키 <strong>1~5</strong> · 턴 종료 <strong>E / Space</strong> · 일시정지 <strong>P</strong> · 재시작 <strong>R</strong></span>
+    </div>
 
-    <main class="arena" id="arena-box" aria-label="전투 화면">
-      <section class="combatant-box" id="player-box" aria-label="플레이어 상태">
-        <div>
-          <div class="combatant-header">
-            <h2>모험가 (플레이어)</h2>
-            <span class="badge" id="player-status">상태: 정상</span>
-          </div>
-          <div class="unit-visual-row">
-            <div class="avatar-frame" aria-hidden="true">
-              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="20" r="10" fill="#38bdf8"/>
-                <path d="M16 52C16 40 23 34 32 34C41 34 48 40 48 52" fill="#0284c7"/>
-                <polygon points="48,14 54,36 45,36" fill="#fbbf24"/>
-                <rect x="12" y="28" width="10" height="18" rx="4" fill="#60a5fa"/>
-              </svg>
-            </div>
-            <div class="unit-bars">
-              <div class="hp-bar-wrap">
-                <div class="hp-bar-fill" id="player-hp-bar" style="width: 100%"></div>
-                <span class="hp-bar-text" id="player-hp">HP: 60 / 60</span>
-              </div>
-              <div class="stat-row">
-                <span class="block-pill" id="player-block">방어도: 0</span>
-                <span class="energy-pill" id="player-energy">에너지: 3 / 3</span>
-              </div>
-            </div>
-          </div>
+    <main class="arena-grid">
+      <!-- 플레이어 패널 -->
+      <section class="fighter-box player-box" id="player-panel" aria-label="플레이어 상태">
+        <div class="fighter-head">
+          <span class="fighter-name">PLAYER 1 · 모험가</span>
+          <span class="badge" id="player-status">상태: 정상</span>
         </div>
-        <div class="intent-box" style="border-color: var(--accent); color: #e0f2fe;">
+        <div class="hp-bar-wrap" aria-hidden="true">
+          <div class="hp-bar-fill" id="player-hp-bar" style="width: 100%;"></div>
+        </div>
+        <div class="badges-row">
+          <span class="badge" id="player-hp-text" style="border-color: #34d399; color: #a7f3d0;">HP: 60 / 60</span>
+          <span class="badge block" id="player-block-text">방어도: 0</span>
+          <span class="badge energy" id="player-energy-text">에너지: 3 / 3</span>
+        </div>
+        <div class="hint-box">
           방어도는 이번 턴 적 공격을 막아주며 다음 턴 시작 시 초기화됩니다.
         </div>
       </section>
 
-      <section class="center-status" aria-label="진행 상황 및 로그">
-        <div>
-          <div class="stage-banner">
-            <span id="stage-label">STAGE 1 / 5 · 1턴</span>
-            <span id="difficulty-label">배율: 1.0x</span>
-            <span id="timer-label">00:00</span>
-          </div>
-          <div class="stage-track" id="stage-track" aria-label="스테이지 진행 단계">
-            <span class="stage-node current">1</span>
-            <span class="stage-node">2</span>
-            <span class="stage-node">3</span>
-            <span class="stage-node">4</span>
-            <span class="stage-node">5 BOSS</span>
-          </div>
+      <!-- 중앙 전투 로그 -->
+      <section class="battle-log-box" aria-label="전투 진행 로그">
+        <div class="stage-strip">
+          <span id="stage-turn-label">STAGE 1 / 5 · 1턴</span>
+          <span>적 공격 배율: 1.0x</span>
+          <span id="timer-label">시간: 00:00</span>
         </div>
-        <ul class="log-list" id="combat-logs" aria-live="polite">
-          <li>전투 준비 완료</li>
+        <ul class="log-list" id="battle-log" aria-live="polite">
+          <li>전투 준비 완료!</li>
         </ul>
       </section>
 
-      <section class="combatant-box" id="enemy-box" aria-label="적 상태">
-        <div>
-          <div class="combatant-header">
-            <h2 id="enemy-name">1단계: 턱벌레</h2>
-            <span class="badge" id="enemy-status">상태: 정상</span>
-          </div>
-          <div class="unit-visual-row">
-            <div class="avatar-frame" id="enemy-avatar" aria-hidden="true"></div>
-            <div class="unit-bars">
-              <div class="hp-bar-wrap">
-                <div class="hp-bar-fill" id="enemy-hp-bar" style="width: 100%"></div>
-                <span class="hp-bar-text" id="enemy-hp">HP: 34 / 34</span>
-              </div>
-              <div class="stat-row">
-                <span class="block-pill" id="enemy-block">방어도: 0</span>
-              </div>
-            </div>
-          </div>
+      <!-- 적 패널 -->
+      <section class="fighter-box enemy-box" id="enemy-panel" aria-label="적 상태">
+        <div class="fighter-head">
+          <span class="fighter-name" id="enemy-name">1단계: 턱벌레</span>
+          <span class="badge" id="enemy-status">상태: 정상</span>
         </div>
-        <div class="intent-box" id="enemy-intent">
-          다음 적 의도: 공격 8 피해
+        <div class="hp-bar-wrap" aria-hidden="true">
+          <div class="hp-bar-fill" id="enemy-hp-bar" style="width: 100%;"></div>
+        </div>
+        <div class="badges-row">
+          <span class="badge" id="enemy-hp-text" style="border-color: #ff2a85; color: #fbcfe8;">HP: 36 / 36</span>
+          <span class="badge block" id="enemy-block-text">방어도: 0</span>
+          <span class="badge vuln" id="enemy-vuln-text" style="display: none;">취약: 0턴 (+50% 피해)</span>
+        </div>
+        <div class="intent-box" id="enemy-intent-text">
+          다음 적 의도: 공격 9 피해
         </div>
       </section>
     </main>
 
-    <section class="modal-panel" id="state-panel" aria-live="polite">
-      <h2 id="panel-title">전투 승리! 보상을 선택하세요 (숫자키 1~3 또는 클릭)</h2>
-      <div class="reward-grid" id="panel-actions"></div>
-    </section>
-
-    <section class="hand-section" aria-label="손패 및 덱 상태">
-      <div class="deck-bar">
-        <div class="deck-counts">
-          <span class="badge" id="deck-total">전체 덱: 8장</span>
-          <span class="badge" id="draw-count">뽑을 덱: 3장</span>
-          <span class="badge" id="discard-count">버린 덱: 0장</span>
-          <span class="badge" id="run-score">현재 점수: 0</span>
+    <!-- 하단 TCG 카드 테이블 -->
+    <section class="card-table" aria-label="손패 카드 조작 영역">
+      <div class="table-top-bar">
+        <div class="badges-row">
+          <span class="badge" id="deck-total-badge">전체 덱: 8장</span>
+          <span class="badge" id="score-badge" style="border-color: var(--gold); color: var(--gold);">현재 점수: 0</span>
         </div>
         <button type="button" class="end-turn-btn" id="btn-end-turn">턴 종료 (E)</button>
       </div>
 
-      <div class="hand-grid" id="hand-container" role="group" aria-label="현재 손패 카드"></div>
+      <div class="hand-stage">
+        <div class="pile-stack" title="뽑을 덱 카드 수">
+          <span style="font-size: 11px; color: var(--cyan); font-weight: 800;">DRAW PILE</span>
+          <span class="pile-count" id="draw-count">3</span>
+          <span style="font-size: 11px; color: var(--muted);">뽑을 덱</span>
+        </div>
+
+        <div class="hand-tray" id="hand-area" role="group" aria-label="현재 손패 카드"></div>
+
+        <div class="pile-stack discard" title="버린 덱 카드 수">
+          <span style="font-size: 11px; color: var(--magenta); font-weight: 800;">DISCARD</span>
+          <span class="pile-count" id="discard-count">0</span>
+          <span style="font-size: 11px; color: var(--muted);">버린 덱</span>
+        </div>
+      </div>
     </section>
+  </div>
+
+  <!-- 보상 / 일시정지 / 게임 종료 모달 -->
+  <div class="overlay-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" id="modal-content"></div>
   </div>
 
   <script>
     (function () {
-      const ENEMY_DMG_MULTIPLIER = 1.0;
-      const STORAGE_KEY = "mini_spire_save_v1";
+      const SAVE_KEY = "aleph_mini_spire_tcg_v2";
 
-      const DEFAULT_SAVE = Object.freeze({
-        bestStage: 1,
-        clearCount: 0,
-        highScore: 0,
-        totalRuns: 0,
-        muted: false,
-        reducedMotion: false
-      });
-
-      const CARD_LIBRARY = {
+      const CARD_CATALOG = {
         strike: {
-          id: "strike",
+          key: "strike",
           name: "타격",
-          type: "공격",
+          type: "ATTACK",
           cost: 1,
-          damage: 6,
-          block: 0,
-          vulnerable: 0,
-          draw: 0,
-          gainEnergy: 0,
-          upgraded: false,
-          upName: "타격+",
-          upDamage: 9
+          dmg: 6,
+          upgDmg: 9,
+          svg: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ff2a85" stroke-width="2.2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>`
         },
         defend: {
-          id: "defend",
+          key: "defend",
           name: "수비",
-          type: "스킬",
+          type: "SKILL",
           cost: 1,
-          damage: 0,
           block: 5,
-          vulnerable: 0,
-          draw: 0,
-          gainEnergy: 0,
-          upgraded: false,
-          upName: "수비+",
-          upBlock: 8
+          upgBlock: 8,
+          svg: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
         },
         bash: {
-          id: "bash",
+          key: "bash",
           name: "강타",
-          type: "공격",
+          type: "ATTACK",
           cost: 2,
-          damage: 11,
-          block: 0,
-          vulnerable: 2,
-          draw: 0,
-          gainEnergy: 0,
-          upgraded: false,
-          upName: "강타+",
-          upDamage: 15,
-          upVulnerable: 3
+          dmg: 8,
+          upgDmg: 11,
+          vuln: 2,
+          upgVuln: 3,
+          svg: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`
         },
-        twinStrike: {
-          id: "twinStrike",
+        twin: {
+          key: "twin",
           name: "연속 베기",
-          type: "공격",
+          type: "ATTACK",
           cost: 1,
-          damage: 4,
+          dmg: 4,
+          upgDmg: 6,
           hits: 2,
-          block: 0,
-          vulnerable: 0,
-          draw: 0,
-          gainEnergy: 0,
-          upgraded: false,
-          upName: "연속 베기+",
-          upDamage: 6
+          svg: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ff2a85" stroke-width="2.2"><path d="M6 19L19 6"/><path d="M11 19L21 9"/><circle cx="7" cy="7" r="2"/></svg>`
         },
-        ironWall: {
-          id: "ironWall",
-          name: "철벽 방어",
-          type: "스킬",
+        focus: {
+          key: "focus",
+          name: "전술 집중",
+          type: "TACTIC",
           cost: 1,
-          damage: 0,
-          block: 9,
-          vulnerable: 0,
-          draw: 0,
-          gainEnergy: 0,
-          upgraded: false,
-          upName: "철벽 방어+",
-          upBlock: 12
+          block: 3,
+          upgBlock: 5,
+          draw: 2,
+          upgDraw: 2,
+          svg: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>`
         },
-        tacticalBreath: {
-          id: "tacticalBreath",
-          name: "전술 호흡",
-          type: "스킬",
-          cost: 0,
-          damage: 0,
-          block: 0,
-          vulnerable: 0,
-          draw: 1,
-          gainEnergy: 1,
-          upgraded: false,
-          upName: "전술 호흡+",
-          upDraw: 2
+        fortress: {
+          key: "fortress",
+          name: "철벽 방진",
+          type: "SKILL",
+          cost: 2,
+          block: 12,
+          upgBlock: 16,
+          svg: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>`
         }
       };
 
@@ -833,232 +811,200 @@
         {
           stage: 1,
           name: "1단계: 턱벌레",
-          maxHp: 34,
-          svg: '<svg width="48" height="48" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="36" rx="20" ry="15" fill="#ef4444"/><circle cx="24" cy="31" r="3" fill="#fef08a"/><circle cx="40" cy="31" r="3" fill="#fef08a"/><path d="M22 44L27 39L32 44L37 39L42 44" stroke="#ffffff" stroke-width="2.5"/></svg>',
-          patterns: [
-            { label: "물기 공격", damage: 8, block: 0 },
-            { label: "껍질 굳히기 + 견제", damage: 5, block: 5 }
+          maxHp: 36,
+          intents: [
+            { type: "attack", val: 9, label: "공격 9 피해" },
+            { type: "defendAttack", atk: 6, blk: 5, label: "방어 5 + 공격 6 피해" }
           ]
         },
         {
           stage: 2,
-          name: "2단계: 광신도",
+          name: "2단계: 네온 슬라임",
           maxHp: 46,
-          svg: '<svg width="48" height="48" viewBox="0 0 64 64" fill="none"><polygon points="32,10 14,52 50,52" fill="#8b5cf6"/><circle cx="32" cy="26" r="7" fill="#1e1b4b"/><circle cx="29" cy="25" r="2" fill="#38bdf8"/><circle cx="35" cy="25" r="2" fill="#38bdf8"/></svg>',
-          patterns: [
-            { label: "어둠의 의식 (공격력 +2)", damage: 6, block: 0, buffAtk: 2 },
-            { label: "광기의 일격", damage: 10, block: 0 }
+          intents: [
+            { type: "attack", val: 11, label: "산성 돌진 11 피해" },
+            { type: "defend", val: 9, label: "점액 방어막 +9" }
           ]
         },
         {
           stage: 3,
-          name: "3단계: 방패 감시병",
-          maxHp: 60,
-          svg: '<svg width="48" height="48" viewBox="0 0 64 64" fill="none"><rect x="16" y="14" width="32" height="36" rx="6" fill="#0284c7"/><rect x="22" y="22" width="20" height="8" rx="3" fill="#0f172a"/><circle cx="27" cy="26" r="2" fill="#f59e0b"/><circle cx="37" cy="26" r="2" fill="#f59e0b"/></svg>',
-          patterns: [
-            { label: "방패 태세", damage: 0, block: 11 },
-            { label: "방패 돌진", damage: 12, block: 4 }
+          name: "3단계: 사이버 가고일",
+          maxHp: 56,
+          intents: [
+            { type: "attack", val: 13, label: "레이저 할퀴기 13 피해" },
+            { type: "defendAttack", atk: 8, blk: 8, label: "석화 방어 8 + 공격 8 피해" }
           ]
         },
         {
           stage: 4,
-          name: "4단계: 공허 추적자 (정예)",
-          maxHp: 74,
-          svg: '<svg width="48" height="48" viewBox="0 0 64 64" fill="none"><polygon points="32,8 52,28 42,54 22,54 12,28" fill="#ec4899"/><circle cx="32" cy="30" r="8" fill="#0f172a"/><circle cx="32" cy="30" r="4" fill="#fde047"/></svg>',
-          patterns: [
-            { label: "그림자 연타 (2회)", damage: 6, hits: 2, block: 0 },
-            { label: "약화 파동 + 타격", damage: 9, block: 4, weak: 1 }
+          name: "4단계: 크림슨 기사",
+          maxHp: 68,
+          intents: [
+            { type: "attack", val: 15, label: "중검 강타 15 피해" },
+            { type: "defendAttack", atk: 10, blk: 10, label: "방패 태세 10 + 10 피해" }
           ]
         },
         {
           stage: 5,
-          name: "5단계: 첨탑의 심장 수호자 (보스)",
-          maxHp: 98,
-          svg: '<svg width="50" height="50" viewBox="0 0 64 64" fill="none"><polygon points="32,6 56,22 50,54 14,54 8,22" fill="#dc2626"/><polygon points="32,14 46,26 42,46 22,46 18,26" fill="#f59e0b"/><circle cx="32" cy="32" r="7" fill="#0f172a"/></svg>',
-          patterns: [
-            { label: "심장 박동 (공격력 +2, 방어 +8)", damage: 8, block: 8, buffAtk: 2 },
-            { label: "파멸의 연격 (2회)", damage: 8, hits: 2, block: 0 },
-            { label: "거대 분쇄", damage: 16, block: 0 }
+          name: "5단계 보스: 알레프 코어",
+          maxHp: 85,
+          intents: [
+            { type: "attack", val: 17, label: "오버드라이브 17 피해" },
+            { type: "defendAttack", atk: 12, blk: 12, label: "코어 실드 12 + 파동 12 피해" },
+            { type: "attack", val: 20, label: "최종 출력 포격 20 피해" }
           ]
         }
       ];
 
-      function cloneCard(templateKey) {
-        return Object.assign({}, CARD_LIBRARY[templateKey]);
+      let meta = {
+        bestStage: 1,
+        clears: 0,
+        bestScore: 0
+      };
+
+      const game = {
+        stageIdx: 0,
+        turn: 1,
+        playerHp: 60,
+        playerMaxHp: 60,
+        playerBlock: 0,
+        energy: 3,
+        maxEnergy: 3,
+        enemyHp: 36,
+        enemyMaxHp: 36,
+        enemyBlock: 0,
+        enemyVuln: 0,
+        intentIdx: 0,
+        deck: [],
+        drawPile: [],
+        hand: [],
+        discardPile: [],
+        score: 0,
+        elapsedSec: 0,
+        muted: false,
+        reduceMotion: false,
+        paused: false,
+        modalOpen: false,
+        gameOver: false
+      };
+
+      let uidCounter = 1;
+      function makeCard(key, upgraded) {
+        return {
+          uid: "c_" + uidCounter++,
+          key,
+          upgraded: Boolean(upgraded)
+        };
       }
 
-      function upgradeCardObj(card) {
-        if (card.upgraded) return false;
-        card.upgraded = true;
-        card.name = card.upName || card.name + "+";
-        if (card.upDamage !== undefined) card.damage = card.upDamage;
-        if (card.upBlock !== undefined) card.block = card.upBlock;
-        if (card.upVulnerable !== undefined) card.vulnerable = card.upVulnerable;
-        if (card.upDraw !== undefined) card.draw = card.upDraw;
-        return true;
-      }
-
-      function formatCardDesc(card) {
-        const parts = [];
-        if (card.damage > 0) {
-          parts.push(card.hits > 1 ? `피해 ${card.damage}×${card.hits}회` : `피해 ${card.damage}`);
-        }
-        if (card.block > 0) parts.push(`방어도 +${card.block}`);
-        if (card.vulnerable > 0) parts.push(`취약 ${card.vulnerable}턴`);
-        if (card.gainEnergy > 0) parts.push(`에너지 +${card.gainEnergy}`);
-        if (card.draw > 0) parts.push(`카드 ${card.draw}장 뽑기`);
-        return parts.join(", ");
-      }
-
-      let saveStatusText = "정상 로드";
-      let saveStatusWarn = false;
-
-      function isValidSaveObject(obj) {
-        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
-        const validBest = Number.isInteger(obj.bestStage) && obj.bestStage >= 1 && obj.bestStage <= 5;
-        const validClear = Number.isInteger(obj.clearCount) && obj.clearCount >= 0;
-        const validScore = Number.isInteger(obj.highScore) && obj.highScore >= 0;
-        const validRuns = Number.isInteger(obj.totalRuns) && obj.totalRuns >= 0;
-        const validMuted = typeof obj.muted === "boolean";
-        const validMotion = typeof obj.reducedMotion === "boolean";
-        return validBest && validClear && validScore && validRuns && validMuted && validMotion;
-      }
-
-      function loadSaveData() {
-        const prefersReduced =
-          typeof window.matchMedia === "function" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        const fallback = Object.assign({}, DEFAULT_SAVE, { reducedMotion: prefersReduced });
-
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw || raw.trim() === "") {
-            saveStatusText = "빈 저장값 → 기본값 시작";
-            saveStatusWarn = false;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-            return fallback;
-          }
-          const parsed = JSON.parse(raw);
-          if (!isValidSaveObject(parsed)) {
-            saveStatusText = "손상된 저장값 → 기본값 복구";
-            saveStatusWarn = true;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-            return fallback;
-          }
-          saveStatusText = "저장 기록 로드됨";
-          saveStatusWarn = false;
-          return parsed;
-        } catch (_err) {
-          saveStatusText = "손상된 저장값 → 기본값 복구";
-          saveStatusWarn = true;
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-          } catch (_e) {}
-          return fallback;
-        }
-      }
-
-      let saveData = loadSaveData();
-
-      function persistSaveData() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
-        } catch (_err) {}
-      }
-
-      function showFloatPopup(targetBoxId, text, color) {
-        if (saveData.reducedMotion) return;
-        const box = document.getElementById(targetBoxId);
-        if (!box) return;
-        const el = document.createElement("div");
-        el.className = "float-popup";
-        el.textContent = text;
-        if (color) el.style.color = color;
-        box.appendChild(el);
-        setTimeout(() => el.remove(), 720);
-      }
-
+      /* Web Audio 8비트 사운드 */
       let audioCtx = null;
-
-      function playGameEffect(eventType, popupInfo) {
-        if (!["card_action", "stage_victory", "game_defeat"].includes(eventType)) return;
-
-        if (!saveData.reducedMotion) {
-          const arena = document.getElementById("arena-box");
-          const enemyBox = document.getElementById("enemy-box");
-          const playerBox = document.getElementById("player-box");
-
-          if (eventType === "card_action") {
-            enemyBox.classList.remove("fx-shake");
-            void enemyBox.offsetWidth;
-            enemyBox.classList.add("fx-shake");
-            if (popupInfo && popupInfo.enemyText) {
-              showFloatPopup("enemy-box", popupInfo.enemyText, "#fca5a5");
-            }
-            if (popupInfo && popupInfo.playerText) {
-              showFloatPopup("player-box", popupInfo.playerText, "#93c5fd");
-            }
-          } else if (eventType === "stage_victory") {
-            arena.classList.remove("fx-defeat");
-            arena.classList.add("fx-victory");
-            setTimeout(() => arena.classList.remove("fx-victory"), 650);
-          } else if (eventType === "game_defeat") {
-            arena.classList.remove("fx-victory");
-            arena.classList.add("fx-defeat");
-            playerBox.classList.remove("fx-shake");
-            void playerBox.offsetWidth;
-            playerBox.classList.add("fx-shake");
-          }
-        }
-
-        if (saveData.muted) return;
-
+      function playSfx(type) {
+        if (game.muted) return;
         try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx) audioCtx = new Ctx();
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
 
-          if (eventType === "card_action") {
+          if (type === "attack") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          } else if (type === "shield") {
             osc.type = "triangle";
             osc.frequency.setValueAtTime(420, now);
-            osc.frequency.exponentialRampToValueAtTime(180, now + 0.12);
-            gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-            osc.start(now);
-            osc.stop(now + 0.13);
-          } else if (eventType === "stage_victory") {
-            osc.type = "sine";
+            osc.frequency.setValueAtTime(630, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          } else if (type === "win") {
+            osc.type = "square";
             osc.frequency.setValueAtTime(523.25, now);
-            osc.frequency.setValueAtTime(659.25, now + 0.1);
-            osc.frequency.setValueAtTime(783.99, now + 0.2);
-            gain.gain.setValueAtTime(0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-            osc.start(now);
-            osc.stop(now + 0.36);
-          } else if (eventType === "game_defeat") {
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.linearRampToValueAtTime(110, now + 0.35);
-            gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-            osc.start(now);
-            osc.stop(now + 0.37);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+            osc.frequency.setValueAtTime(783.99, now + 0.18);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           }
-        } catch (_err) {}
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } catch (_e) {}
       }
 
-      let run = null;
-      let lastTick = performance.now();
+      function spawnFloatText(targetEl, text) {
+        if (game.reduceMotion || !targetEl) return;
+        const rect = targetEl.getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "float-dmg";
+        el.textContent = text;
+        el.style.left = rect.left + rect.width / 2 - 24 + "px";
+        el.style.top = rect.top + 12 + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 700);
+      }
 
-      function shuffleArray(arr) {
+      function addLog(msg) {
+        const list = document.getElementById("battle-log");
+        const li = document.createElement("li");
+        li.textContent = msg;
+        list.insertBefore(li, list.firstChild);
+        while (list.children.length > 18) {
+          list.removeChild(list.lastChild);
+        }
+      }
+
+      function saveMeta(statusMsg, isWarn) {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(meta));
+          const el = document.getElementById("stat-storage");
+          if (statusMsg) {
+            el.textContent = statusMsg;
+            el.className = "stat-chip " + (isWarn ? "storage-warn" : "storage-ok");
+          }
+        } catch (_e) {}
+      }
+
+      function loadMeta() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) {
+            saveMeta("저장: 빈 저장값 → 기본값 시작", false);
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (
+            !parsed ||
+            typeof parsed.bestStage !== "number" ||
+            typeof parsed.clears !== "number" ||
+            typeof parsed.bestScore !== "number"
+          ) {
+            meta = { bestStage: 1, clears: 0, bestScore: 0 };
+            saveMeta("저장: 손상 데이터 복구됨", true);
+            return;
+          }
+          meta = {
+            bestStage: Math.max(1, Math.min(5, parsed.bestStage)),
+            clears: Math.max(0, parsed.clears),
+            bestScore: Math.max(0, parsed.bestScore)
+          };
+          saveMeta("저장: 정상 복원됨", false);
+        } catch (_e) {
+          meta = { bestStage: 1, clears: 0, bestScore: 0 };
+          saveMeta("저장: 손상 데이터 복구됨", true);
+        }
+      }
+
+      function shuffle(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const tmp = arr[i];
@@ -1068,572 +1014,505 @@
         return arr;
       }
 
-      function addLog(msg) {
-        run.logs.unshift(msg);
-        if (run.logs.length > 4) run.logs.length = 4;
-      }
-
-      function createEnemyForStage(stageNum) {
-        const def = STAGES[stageNum - 1];
-        return {
-          stage: def.stage,
-          name: def.name,
-          svg: def.svg,
-          hp: def.maxHp,
-          maxHp: def.maxHp,
-          block: 0,
-          vulnerable: 0,
-          bonusAtk: 0,
-          patternIndex: 0,
-          patterns: def.patterns,
-          intent: null
-        };
-      }
-
-      function updateEnemyIntent() {
-        const e = run.enemy;
-        const p = e.patterns[e.patternIndex % e.patterns.length];
-        e.patternIndex += 1;
-        const baseDmg = p.damage > 0 ? Math.round((p.damage + e.bonusAtk) * ENEMY_DMG_MULTIPLIER) : 0;
-        e.intent = {
-          label: p.label,
-          damage: baseDmg,
-          hits: p.hits || 1,
-          block: p.block || 0,
-          buffAtk: p.buffAtk || 0,
-          weak: p.weak || 0
-        };
-      }
-
       function drawCards(count) {
         for (let i = 0; i < count; i++) {
-          if (run.hand.length >= 5) break;
-          if (run.drawPile.length === 0) {
-            if (run.discardPile.length === 0) break;
-            run.drawPile = shuffleArray(run.discardPile.splice(0));
+          if (game.hand.length >= 7) break;
+          if (game.drawPile.length === 0) {
+            if (game.discardPile.length === 0) break;
+            game.drawPile = shuffle(game.discardPile.splice(0));
+            addLog("버린 덱을 섞어 뽑을 덱을 보충했습니다.");
           }
-          run.hand.push(run.drawPile.pop());
+          const c = game.drawPile.pop();
+          if (c) game.hand.push(c);
         }
       }
 
-      function setupStageCombat(stageNum) {
-        run.stage = stageNum;
-        run.turn = 1;
-        run.phase = "COMBAT";
-        run.player.block = 0;
-        run.player.energy = run.player.maxEnergy;
-        run.player.weak = 0;
-        run.drawPile = shuffleArray(run.deck.map((c) => Object.assign({}, c)));
-        run.hand = [];
-        run.discardPile = [];
-        run.enemy = createEnemyForStage(stageNum);
-        updateEnemyIntent();
+      function setupStage(idx) {
+        const st = STAGES[idx];
+        game.stageIdx = idx;
+        game.turn = 1;
+        game.playerBlock = 0;
+        game.energy = game.maxEnergy;
+        game.enemyHp = st.maxHp;
+        game.enemyMaxHp = st.maxHp;
+        game.enemyBlock = 0;
+        game.enemyVuln = 0;
+        game.intentIdx = 0;
+        game.hand = [];
+        game.discardPile = [];
+        game.drawPile = shuffle(game.deck.map((c) => Object.assign({}, c)));
         drawCards(5);
-        addLog(`${run.enemy.name} 등장! (1턴 시작)`);
+
+        if (st.stage > meta.bestStage) {
+          meta.bestStage = st.stage;
+          saveMeta();
+        }
+        addLog(`=== ${st.name} 조우! ===`);
+        renderAll();
       }
 
       function startNewRun() {
-        const starterDeck = [
-          cloneCard("strike"),
-          cloneCard("strike"),
-          cloneCard("strike"),
-          cloneCard("strike"),
-          cloneCard("defend"),
-          cloneCard("defend"),
-          cloneCard("defend"),
-          cloneCard("bash")
+        closeModal();
+        game.playerHp = 60;
+        game.playerMaxHp = 60;
+        game.score = 0;
+        game.elapsedSec = 0;
+        game.paused = false;
+        game.gameOver = false;
+        game.deck = [
+          makeCard("strike", false),
+          makeCard("strike", false),
+          makeCard("strike", false),
+          makeCard("strike", false),
+          makeCard("defend", false),
+          makeCard("defend", false),
+          makeCard("defend", false),
+          makeCard("bash", false)
         ];
-
-        run = {
-          stage: 1,
-          turn: 1,
-          phase: "COMBAT",
-          isPaused: false,
-          elapsedMs: 0,
-          score: 0,
-          player: {
-            hp: 60,
-            maxHp: 60,
-            block: 0,
-            energy: 3,
-            maxEnergy: 3,
-            weak: 0
-          },
-          deck: starterDeck,
-          drawPile: [],
-          hand: [],
-          discardPile: [],
-          enemy: null,
-          rewards: [],
-          logs: []
-        };
-
-        lastTick = performance.now();
-        document.getElementById("arena-box").classList.remove("fx-victory", "fx-defeat");
-        setupStageCombat(1);
-        render();
+        document.getElementById("battle-log").innerHTML = "";
+        setupStage(0);
       }
 
-      function buildRewardChoices() {
-        const pool = ["twinStrike", "ironWall", "tacticalBreath"];
-        const randomCardKey = pool[Math.floor(Math.random() * pool.length)];
-        const newCard = cloneCard(randomCardKey);
+      function dealDamageToEnemy(rawDmg) {
+        const finalDmg = game.enemyVuln > 0 ? Math.floor(rawDmg * 1.5) : rawDmg;
+        let rem = finalDmg;
+        if (game.enemyBlock > 0) {
+          const absorbed = Math.min(game.enemyBlock, rem);
+          game.enemyBlock -= absorbed;
+          rem -= absorbed;
+        }
+        game.enemyHp = Math.max(0, game.enemyHp - rem);
+        game.score += finalDmg * 5;
 
-        const upgradableIndex = run.deck.findIndex((c) => !c.upgraded);
-        const upgradeTarget = upgradableIndex >= 0 ? run.deck[upgradableIndex] : null;
-
-        return [
-          {
-            title: `새 카드 획득: ${newCard.name} (${newCard.cost}코스트)`,
-            desc: formatCardDesc(newCard),
-            apply: () => {
-              run.deck.push(newCard);
-              addLog(`덱에 [${newCard.name}] 카드를 추가했습니다.`);
-            }
-          },
-          {
-            title: upgradeTarget
-              ? `카드 강화: ${upgradeTarget.name} → ${upgradeTarget.upName}`
-              : "모두 강화됨: 최대 체력 +5 & 회복 +10",
-            desc: upgradeTarget
-              ? "덱의 카드를 영구 강화해 성능을 높입니다."
-              : "더 이상 강화할 카드가 없어 체력을 보강합니다.",
-            apply: () => {
-              if (upgradeTarget) {
-                upgradeCardObj(upgradeTarget);
-                addLog(`[${upgradeTarget.name}] 카드로 강화했습니다.`);
-              } else {
-                run.player.maxHp += 5;
-                run.player.hp = Math.min(run.player.maxHp, run.player.hp + 10);
-                addLog("최대 체력이 증가하고 회복했습니다.");
-              }
-            }
-          },
-          {
-            title: "모닥불 휴식: 체력 +18 회복",
-            desc: `현재 HP ${run.player.hp}/${run.player.maxHp} → ${Math.min(run.player.maxHp, run.player.hp + 18)}/${run.player.maxHp}`,
-            apply: () => {
-              const before = run.player.hp;
-              run.player.hp = Math.min(run.player.maxHp, run.player.hp + 18);
-              addLog(`휴식으로 HP를 ${run.player.hp - before} 회복했습니다.`);
-            }
-          }
-        ];
+        const enemyPanel = document.getElementById("enemy-panel");
+        spawnFloatText(enemyPanel, `-${finalDmg}`);
+        if (!game.reduceMotion) {
+          enemyPanel.classList.remove("hit-shake");
+          void enemyPanel.offsetWidth;
+          enemyPanel.classList.add("hit-shake");
+        }
+        return finalDmg;
       }
 
-      function selectReward(rewardIdx) {
-        if (run.phase !== "REWARD" || run.isPaused) return;
-        const choice = run.rewards[rewardIdx];
-        if (!choice) return;
-        choice.apply();
-        setupStageCombat(run.stage + 1);
-        render();
-      }
-
-      function playCard(handIdx) {
-        if (run.phase !== "COMBAT" || run.isPaused) return;
-        if (handIdx < 0 || handIdx >= run.hand.length) return;
-
-        const card = run.hand[handIdx];
-        if (run.player.energy < card.cost) {
-          addLog(`에너지가 부족합니다. (필요: ${card.cost}, 보유: ${run.player.energy})`);
-          render();
+      function playCard(handIndex) {
+        if (game.paused || game.modalOpen || game.gameOver) return;
+        const cardInst = game.hand[handIndex];
+        if (!cardInst) return;
+        const spec = CARD_CATALOG[cardInst.key];
+        if (game.energy < spec.cost) {
+          addLog(`에너지가 부족합니다! (필요: ${spec.cost})`);
           return;
         }
 
-        run.player.energy -= card.cost;
-        run.hand.splice(handIdx, 1);
-        run.discardPile.push(card);
+        game.energy -= spec.cost;
+        game.hand.splice(handIndex, 1);
+        game.discardPile.push(cardInst);
 
-        const actionDetails = [];
-        const popupInfo = {};
+        const title = spec.name + (cardInst.upgraded ? "+" : "");
 
-        if (card.damage > 0) {
-          const hits = card.hits || 1;
-          let perHit = card.damage;
-          if (run.player.weak > 0) perHit = Math.floor(perHit * 0.75);
-          if (run.enemy.vulnerable > 0) perHit = Math.floor(perHit * 1.5);
-
-          let totalHpLoss = 0;
-          for (let h = 0; h < hits; h++) {
-            let dmg = perHit;
-            if (run.enemy.block > 0) {
-              const absorbed = Math.min(run.enemy.block, dmg);
-              run.enemy.block -= absorbed;
-              dmg -= absorbed;
-            }
-            run.enemy.hp = Math.max(0, run.enemy.hp - dmg);
-            totalHpLoss += dmg;
+        if (spec.key === "strike" || spec.key === "bash") {
+          const base = cardInst.upgraded ? spec.upgDmg : spec.dmg;
+          const dealt = dealDamageToEnemy(base);
+          playSfx("attack");
+          addLog(`[${title}] 사용 → 적에게 ${dealt} 피해!`);
+          if (spec.vuln) {
+            const vTurn = cardInst.upgraded ? spec.upgVuln : spec.vuln;
+            game.enemyVuln += vTurn;
+            addLog(`적이 ${vTurn}턴 동안 취약 상태가 됩니다.`);
           }
-          actionDetails.push(`${perHit * hits} 피해(실제 HP -${totalHpLoss})`);
-          popupInfo.enemyText = `-${perHit * hits}`;
+        } else if (spec.key === "twin") {
+          const perHit = cardInst.upgraded ? spec.upgDmg : spec.dmg;
+          const d1 = dealDamageToEnemy(perHit);
+          const d2 = dealDamageToEnemy(perHit);
+          playSfx("attack");
+          addLog(`[${title}] 사용 → ${d1} + ${d2} 연속 피해!`);
+        } else if (spec.key === "defend" || spec.key === "fortress") {
+          const blk = cardInst.upgraded ? spec.upgBlock : spec.block;
+          game.playerBlock += blk;
+          game.score += blk * 3;
+          playSfx("shield");
+          spawnFloatText(document.getElementById("player-panel"), `+${blk} 방어`);
+          addLog(`[${title}] 사용 → 방어도 +${blk} 획득!`);
+        } else if (spec.key === "focus") {
+          const blk = cardInst.upgraded ? spec.upgBlock : spec.block;
+          const drw = cardInst.upgraded ? spec.upgDraw : spec.draw;
+          game.playerBlock += blk;
+          drawCards(drw);
+          playSfx("shield");
+          addLog(`[${title}] 사용 → 방어도 +${blk}, 카드 ${drw}장 드로우!`);
         }
 
-        if (card.block > 0) {
-          run.player.block += card.block;
-          actionDetails.push(`방어도 +${card.block}`);
-          popupInfo.playerText = `+방어 ${card.block}`;
+        if (game.score > meta.bestScore) {
+          meta.bestScore = game.score;
+          saveMeta();
         }
 
-        if (card.vulnerable > 0) {
-          run.enemy.vulnerable += card.vulnerable;
-          actionDetails.push(`적 취약 ${card.vulnerable}턴`);
+        if (game.enemyHp <= 0) {
+          handleStageVictory();
+          return;
         }
 
-        if (card.gainEnergy > 0) {
-          run.player.energy += card.gainEnergy;
-          actionDetails.push(`에너지 +${card.gainEnergy}`);
-        }
-
-        if (card.draw > 0) {
-          drawCards(card.draw);
-          actionDetails.push(`카드 ${card.draw}장 뽑기`);
-        }
-
-        addLog(`[${card.name}] 사용 → ${actionDetails.join(", ")}`);
-        playGameEffect("card_action", popupInfo);
-
-        if (run.enemy.hp <= 0) {
-          run.score += run.stage * 100 + run.player.hp * 2;
-          saveData.bestStage = Math.max(saveData.bestStage, run.stage);
-          saveData.highScore = Math.max(saveData.highScore, run.score);
-
-          if (run.stage >= 5) {
-            run.phase = "VICTORY";
-            saveData.clearCount += 1;
-            saveData.totalRuns += 1;
-            persistSaveData();
-            addLog("축하합니다! 5단계 보스를 처치하고 최종 승리했습니다!");
-            playGameEffect("stage_victory");
-          } else {
-            run.phase = "REWARD";
-            run.rewards = buildRewardChoices();
-            persistSaveData();
-            addLog(`${run.stage}단계 승리! 보상을 선택하세요.`);
-            playGameEffect("stage_victory");
-          }
-        }
-
-        render();
+        renderAll();
       }
 
       function endTurn() {
-        if (run.phase !== "COMBAT" || run.isPaused) return;
+        if (game.paused || game.modalOpen || game.gameOver) return;
 
-        while (run.hand.length > 0) {
-          run.discardPile.push(run.hand.pop());
+        while (game.hand.length > 0) {
+          game.discardPile.push(game.hand.pop());
         }
 
-        const intent = run.enemy.intent;
-        run.enemy.block = 0;
+        const st = STAGES[game.stageIdx];
+        const intent = st.intents[game.intentIdx % st.intents.length];
+        game.enemyBlock = 0;
 
-        if (intent.block > 0) {
-          run.enemy.block += intent.block;
+        if (intent.type === "attack") {
+          applyEnemyAttack(intent.val);
+        } else if (intent.type === "defend") {
+          game.enemyBlock += intent.val;
+          addLog(`적이 방어도 ${intent.val}을(를) 얻었습니다.`);
+        } else if (intent.type === "defendAttack") {
+          game.enemyBlock += intent.blk;
+          addLog(`적이 방어도 ${intent.blk}을(를) 쌓고 공격합니다!`);
+          applyEnemyAttack(intent.atk);
         }
 
-        if (intent.damage > 0) {
-          const totalIncoming = intent.damage * intent.hits;
-          let remaining = totalIncoming;
-          if (run.player.block > 0) {
-            const blocked = Math.min(run.player.block, remaining);
-            run.player.block -= blocked;
-            remaining -= blocked;
-          }
-          run.player.hp = Math.max(0, run.player.hp - remaining);
-          addLog(`적의 [${intent.label}] → 총 ${totalIncoming} 공격 (실제 HP -${remaining})`);
-          if (remaining > 0) {
-            showFloatPopup("player-box", `-${remaining}`, "#f87171");
-          }
-        } else {
-          addLog(`적의 [${intent.label}] 실행`);
-        }
-
-        if (intent.buffAtk > 0) {
-          run.enemy.bonusAtk += intent.buffAtk;
-        }
-        if (intent.weak > 0) {
-          run.player.weak += intent.weak;
-        }
-
-        if (run.enemy.vulnerable > 0) run.enemy.vulnerable -= 1;
-        if (run.player.weak > 0) run.player.weak -= 1;
-
-        if (run.player.hp <= 0) {
-          run.phase = "DEFEAT";
-          saveData.totalRuns += 1;
-          saveData.highScore = Math.max(saveData.highScore, run.score);
-          persistSaveData();
-          addLog("체력이 0이 되어 패배했습니다. 다시 시작할 수 있습니다.");
-          playGameEffect("game_defeat");
-          render();
+        if (game.playerHp <= 0) {
+          game.gameOver = true;
+          renderAll();
+          openGameOverModal(false);
           return;
         }
 
-        run.turn += 1;
-        run.player.block = 0;
-        run.player.energy = run.player.maxEnergy;
+        if (game.enemyVuln > 0) game.enemyVuln -= 1;
+
+        game.turn += 1;
+        game.intentIdx += 1;
+        game.playerBlock = 0;
+        game.energy = game.maxEnergy;
         drawCards(5);
-        updateEnemyIntent();
-        render();
+        playSfx("draw");
+        addLog(`--- ${game.turn}턴 시작 (에너지 ${game.maxEnergy} 회복) ---`);
+        renderAll();
       }
 
-      function togglePause() {
-        if (run.phase === "VICTORY" || run.phase === "DEFEAT") return;
-        run.isPaused = !run.isPaused;
-        lastTick = performance.now();
-        render();
-      }
-
-      function formatTime(ms) {
-        const totalSec = Math.floor(ms / 1000);
-        const min = String(Math.floor(totalSec / 60)).padStart(2, "0");
-        const sec = String(totalSec % 60).padStart(2, "0");
-        return `${min}:${sec}`;
-      }
-
-      function render() {
-        const root = document.getElementById("app-root");
-        root.classList.toggle("no-motion", saveData.reducedMotion);
-
-        document.getElementById("rec-best").textContent = `최고 도달: ${saveData.bestStage}단계`;
-        document.getElementById("rec-clear").textContent = `클리어: ${saveData.clearCount}회`;
-        document.getElementById("rec-score").textContent = `최고 점수: ${saveData.highScore}`;
-
-        const statusBadge = document.getElementById("save-status");
-        statusBadge.textContent = `저장: ${saveStatusText}`;
-        statusBadge.classList.toggle("status-warn", saveStatusWarn);
-
-        const muteBtn = document.getElementById("btn-mute");
-        muteBtn.textContent = `음소거: ${saveData.muted ? "ON" : "OFF"}`;
-        muteBtn.classList.toggle("active-opt", saveData.muted);
-
-        const motionBtn = document.getElementById("btn-motion");
-        motionBtn.textContent = `움직임 줄이기: ${saveData.reducedMotion ? "ON" : "OFF"}`;
-        motionBtn.classList.toggle("active-opt", saveData.reducedMotion);
-
-        const pauseBtn = document.getElementById("btn-pause");
-        pauseBtn.textContent = run.isPaused ? "재개하기 (P)" : "일시정지 (P)";
-        pauseBtn.classList.toggle("active-opt", run.isPaused);
-
-        const playerPct = Math.max(0, Math.round((run.player.hp / run.player.maxHp) * 100));
-        document.getElementById("player-hp-bar").style.width = `${playerPct}%`;
-        document.getElementById("player-hp").textContent = `HP: ${run.player.hp} / ${run.player.maxHp}`;
-        document.getElementById("player-block").textContent = `방어도: ${run.player.block}`;
-        document.getElementById("player-energy").textContent = `에너지: ${run.player.energy} / ${run.player.maxEnergy}`;
-        document.getElementById("player-status").textContent =
-          run.player.weak > 0 ? `상태: 약화(${run.player.weak}턴)` : "상태: 정상";
-
-        document.getElementById("stage-label").textContent = `STAGE ${run.stage} / 5 · ${run.turn}턴`;
-        document.getElementById("difficulty-label").textContent = `배율: ${ENEMY_DMG_MULTIPLIER.toFixed(1)}x`;
-        document.getElementById("timer-label").textContent = formatTime(run.elapsedMs);
-
-        const trackNodes = document.querySelectorAll("#stage-track .stage-node");
-        trackNodes.forEach((node, idx) => {
-          const st = idx + 1;
-          node.classList.remove("done", "current");
-          if (st < run.stage || (st === 5 && run.phase === "VICTORY")) {
-            node.classList.add("done");
-          } else if (st === run.stage) {
-            node.classList.add("current");
-          }
-        });
-
-        const logUl = document.getElementById("combat-logs");
-        logUl.innerHTML = "";
-        run.logs.forEach((msg) => {
-          const li = document.createElement("li");
-          li.textContent = msg;
-          logUl.appendChild(li);
-        });
-
-        document.getElementById("enemy-name").textContent = run.enemy.name;
-        document.getElementById("enemy-avatar").innerHTML = run.enemy.svg;
-        const enemyPct = Math.max(0, Math.round((run.enemy.hp / run.enemy.maxHp) * 100));
-        document.getElementById("enemy-hp-bar").style.width = `${enemyPct}%`;
-        document.getElementById("enemy-hp").textContent = `HP: ${run.enemy.hp} / ${run.enemy.maxHp}`;
-        document.getElementById("enemy-block").textContent = `방어도: ${run.enemy.block}`;
-        document.getElementById("enemy-status").textContent =
-          run.enemy.vulnerable > 0 ? `상태: 취약(${run.enemy.vulnerable}턴)` : "상태: 정상";
-
-        const intent = run.enemy.intent;
-        const intentParts = [];
-        if (intent.damage > 0) {
-          intentParts.push(intent.hits > 1 ? `공격 ${intent.damage}×${intent.hits} 피해` : `공격 ${intent.damage} 피해`);
+      function applyEnemyAttack(dmg) {
+        let rem = dmg;
+        if (game.playerBlock > 0) {
+          const blocked = Math.min(game.playerBlock, rem);
+          game.playerBlock -= blocked;
+          rem -= blocked;
         }
-        if (intent.block > 0) intentParts.push(`방어 +${intent.block}`);
-        if (intent.buffAtk > 0) intentParts.push(`공격력 +${intent.buffAtk}`);
-        if (intent.weak > 0) intentParts.push(`플레이어 약화 ${intent.weak}턴`);
-        document.getElementById("enemy-intent").textContent = `다음 의도 (${intent.label}): ${intentParts.join(", ")}`;
+        game.playerHp = Math.max(0, game.playerHp - rem);
+        playSfx("attack");
+        const pPanel = document.getElementById("player-panel");
+        spawnFloatText(pPanel, rem > 0 ? `-${rem} HP` : "BLOCKED!");
+        if (!game.reduceMotion && rem > 0) {
+          pPanel.classList.remove("hit-shake");
+          void pPanel.offsetWidth;
+          pPanel.classList.add("hit-shake");
+        }
+        addLog(`적의 공격! (${dmg} 중 ${dmg - rem} 방어, 실제 피해 ${rem})`);
+      }
 
-        const panel = document.getElementById("state-panel");
-        const panelTitle = document.getElementById("panel-title");
-        const panelActions = document.getElementById("panel-actions");
-        panelActions.innerHTML = "";
+      function handleStageVictory() {
+        playSfx("win");
+        game.score += (game.stageIdx + 1) * 100;
+        if (game.score > meta.bestScore) meta.bestScore = game.score;
 
-        if (run.isPaused) {
-          panel.classList.add("visible");
-          panelTitle.textContent = "일시정지 중입니다. 시간이 멈춰 있으며 재개하면 이어서 진행됩니다.";
-          const resumeBtn = document.createElement("button");
-          resumeBtn.type = "button";
-          resumeBtn.className = "reward-btn";
-          resumeBtn.innerHTML = "<strong>게임 재개 (P)</strong><span>멈춘 시점부터 전투를 계속합니다.</span>";
-          resumeBtn.dataset.action = "resume";
-          panelActions.appendChild(resumeBtn);
-        } else if (run.phase === "REWARD") {
-          panel.classList.add("visible");
-          panelTitle.textContent = `${run.stage}단계 클리어! 다음 단계로 가기 전 보상 하나를 선택하세요 (키 1~3)`;
-          run.rewards.forEach((rw, idx) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "reward-btn";
-            btn.dataset.rewardIdx = String(idx);
-            btn.innerHTML = `<strong>[${idx + 1}] ${rw.title}</strong><span>${rw.desc}</span>`;
-            panelActions.appendChild(btn);
+        if (game.stageIdx >= STAGES.length - 1) {
+          meta.clears += 1;
+          meta.bestStage = 5;
+          saveMeta();
+          game.gameOver = true;
+          renderAll();
+          openGameOverModal(true);
+          return;
+        }
+
+        saveMeta();
+        renderAll();
+        openRewardModal();
+      }
+
+      function openModal(html) {
+        game.modalOpen = true;
+        const backdrop = document.getElementById("modal-backdrop");
+        document.getElementById("modal-content").innerHTML = html;
+        backdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        game.modalOpen = false;
+        game.paused = false;
+        document.getElementById("btn-pause").textContent = "일시정지 (P)";
+        document.getElementById("modal-backdrop").classList.remove("open");
+      }
+
+      function openRewardModal() {
+        const pool = ["twin", "focus", "fortress", "strike", "defend", "bash"];
+        const choices = shuffle(pool.slice()).slice(0, 3);
+        const upgradeable = game.deck.filter((c) => !c.upgraded);
+
+        let cardsHtml = choices
+          .map((key) => {
+            const spec = CARD_CATALOG[key];
+            return `
+              <button type="button" class="tcg-card type-${spec.type.toLowerCase()}" data-add-card="${key}" style="height: 205px;">
+                <div class="card-top">
+                  <span class="cost-orb">${spec.cost}</span>
+                  <span class="card-type-tag">${spec.type}</span>
+                </div>
+                <div class="card-art-frame">${spec.svg}</div>
+                <div class="card-title">${spec.name}</div>
+                <div class="card-desc">${formatCardDesc(spec, false)}</div>
+              </button>
+            `;
+          })
+          .join("");
+
+        openModal(`
+          <h2 style="margin: 0 0 6px 0; color: var(--gold);">🎉 ${STAGES[game.stageIdx].name} 격파!</h2>
+          <p style="margin: 0; color: #cbd5e1; font-size: 13.5px;">다음 단계로 이동하기 전 보상 1가지를 선택하세요.</p>
+          <div class="reward-cards-row">${cardsHtml}</div>
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+            <button type="button" id="rew-upgrade" ${upgradeable.length === 0 ? "disabled" : ""} style="border-color: var(--emerald); color: #a7f3d0;">
+              ✨ 덱 카드 1장 강화 (${upgradeable.length}장 가능)
+            </button>
+            <button type="button" id="rew-rest" style="border-color: var(--cyan); color: var(--cyan);">
+              ⛺ 휴식 (HP +18 회복)
+            </button>
+          </div>
+        `);
+
+        document.querySelectorAll("[data-add-card]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.addCard;
+            game.deck.push(makeCard(key, false));
+            addLog(`새 카드 [${CARD_CATALOG[key].name}]을(를) 덱에 추가했습니다.`);
+            closeModal();
+            setupStage(game.stageIdx + 1);
           });
-        } else if (run.phase === "VICTORY") {
-          panel.classList.add("visible");
-          panelTitle.textContent = `최종 승리! 5단계 보스를 처치했습니다. (최종 점수: ${run.score}점 / 소요 시간: ${formatTime(run.elapsedMs)})`;
-          const retryBtn = document.createElement("button");
-          retryBtn.type = "button";
-          retryBtn.className = "reward-btn";
-          retryBtn.dataset.action = "restart";
-          retryBtn.innerHTML = "<strong>새 게임 다시 시작 (R)</strong><span>1단계부터 초기 덱과 체력으로 새로 시작합니다.</span>";
-          panelActions.appendChild(retryBtn);
-        } else if (run.phase === "DEFEAT") {
-          panel.classList.add("visible");
-          panelTitle.textContent = `패배했습니다. (${run.stage}단계에서 쓰러짐 · 점수: ${run.score}점)`;
-          const retryBtn = document.createElement("button");
-          retryBtn.type = "button";
-          retryBtn.className = "reward-btn";
-          retryBtn.dataset.action = "restart";
-          retryBtn.innerHTML = "<strong>다시 도전하기 (R)</strong><span>현재 판 상태를 초기화하고 1단계부터 다시 시작합니다.</span>";
-          panelActions.appendChild(retryBtn);
-        } else {
-          panel.classList.remove("visible");
+        });
+
+        const upgBtn = document.getElementById("rew-upgrade");
+        if (upgBtn) {
+          upgBtn.addEventListener("click", () => {
+            if (upgradeable.length > 0) {
+              const target = upgradeable[0];
+              target.upgraded = true;
+              addLog(`카드 [${CARD_CATALOG[target.key].name}+] 강화 완료!`);
+            }
+            closeModal();
+            setupStage(game.stageIdx + 1);
+          });
         }
 
-        document.getElementById("deck-total").textContent = `전체 덱: ${run.deck.length}장`;
-        document.getElementById("draw-count").textContent = `뽑을 덱: ${run.drawPile.length}장`;
-        document.getElementById("discard-count").textContent = `버린 덱: ${run.discardPile.length}장`;
-        document.getElementById("run-score").textContent = `현재 점수: ${run.score}`;
+        document.getElementById("rew-rest").addEventListener("click", () => {
+          const before = game.playerHp;
+          game.playerHp = Math.min(game.playerMaxHp, game.playerHp + 18);
+          addLog(`휴식으로 HP ${game.playerHp - before} 회복!`);
+          closeModal();
+          setupStage(game.stageIdx + 1);
+        });
+      }
 
-        const endTurnBtn = document.getElementById("btn-end-turn");
-        endTurnBtn.disabled = run.phase !== "COMBAT" || run.isPaused;
+      function openGameOverModal(isVictory) {
+        openModal(`
+          <h2 style="margin: 0 0 8px 0; color: ${isVictory ? "var(--cyan)" : "var(--magenta)"};">
+            ${isVictory ? "🏆 5단계 보스 격파 · 최종 승리!" : "💀 전투 불능 · 게임 오버"}
+          </h2>
+          <p style="margin: 0 0 16px 0; color: #cbd5e1;">
+            최종 점수: <strong style="color: var(--gold);">${game.score}점</strong> · 도달 스테이지: <strong>${game.stageIdx + 1} / 5단계</strong>
+          </p>
+          <button type="button" id="modal-restart-btn" style="background: var(--cyan); color: #060a18; font-weight: 900; padding: 9px 20px;">
+            새 판 시작하기 (R)
+          </button>
+        `);
+        document.getElementById("modal-restart-btn").addEventListener("click", startNewRun);
+      }
 
-        const handContainer = document.getElementById("hand-container");
-        handContainer.innerHTML = "";
-        run.hand.forEach((card, idx) => {
+      function formatCardDesc(spec, upgraded) {
+        const mult = game.enemyVuln > 0 ? 1.5 : 1;
+        if (spec.key === "strike") {
+          const d = Math.floor((upgraded ? spec.upgDmg : spec.dmg) * mult);
+          return `적에게 <strong>${d}</strong> 피해`;
+        }
+        if (spec.key === "defend" || spec.key === "fortress") {
+          const b = upgraded ? spec.upgBlock : spec.block;
+          return `방어도 <strong>${b}</strong> 획득`;
+        }
+        if (spec.key === "bash") {
+          const d = Math.floor((upgraded ? spec.upgDmg : spec.dmg) * mult);
+          const v = upgraded ? spec.upgVuln : spec.vuln;
+          return `피해 <strong>${d}</strong> + 취약 <strong>${v}턴</strong>`;
+        }
+        if (spec.key === "twin") {
+          const d = Math.floor((upgraded ? spec.upgDmg : spec.dmg) * mult);
+          return `피해 <strong>${d}</strong> × 2회`;
+        }
+        if (spec.key === "focus") {
+          const b = upgraded ? spec.upgBlock : spec.block;
+          const dr = upgraded ? spec.upgDraw : spec.draw;
+          return `방어 <strong>${b}</strong> + 카드 <strong>${dr}장</strong>`;
+        }
+        return "";
+      }
+
+      function renderAll() {
+        document.getElementById("stat-best-stage").textContent = `최고 도달: ${meta.bestStage}단계`;
+        document.getElementById("stat-clears").textContent = `클리어: ${meta.clears}회`;
+        document.getElementById("stat-best-score").textContent = `최고 점수: ${meta.bestScore}`;
+
+        const st = STAGES[game.stageIdx];
+        document.getElementById("stage-turn-label").textContent = `STAGE ${st.stage} / 5 · ${game.turn}턴`;
+
+        document.getElementById("player-hp-text").textContent = `HP: ${game.playerHp} / ${game.playerMaxHp}`;
+        document.getElementById("player-hp-bar").style.width = `${(game.playerHp / game.playerMaxHp) * 100}%`;
+        document.getElementById("player-block-text").textContent = `방어도: ${game.playerBlock}`;
+        document.getElementById("player-energy-text").textContent = `에너지: ${game.energy} / ${game.maxEnergy}`;
+
+        document.getElementById("enemy-name").textContent = st.name;
+        document.getElementById("enemy-hp-text").textContent = `HP: ${game.enemyHp} / ${game.enemyMaxHp}`;
+        document.getElementById("enemy-hp-bar").style.width = `${(game.enemyHp / game.enemyMaxHp) * 100}%`;
+        document.getElementById("enemy-block-text").textContent = `방어도: ${game.enemyBlock}`;
+
+        const vulnBadge = document.getElementById("enemy-vuln-text");
+        if (game.enemyVuln > 0) {
+          vulnBadge.style.display = "inline-block";
+          vulnBadge.textContent = `취약: ${game.enemyVuln}턴 (+50%)`;
+          document.getElementById("enemy-status").textContent = "상태: 취약";
+        } else {
+          vulnBadge.style.display = "none";
+          document.getElementById("enemy-status").textContent = "상태: 정상";
+        }
+
+        const intent = st.intents[game.intentIdx % st.intents.length];
+        document.getElementById("enemy-intent-text").textContent = `다음 적 의도: ${intent.label}`;
+
+        document.getElementById("deck-total-badge").textContent = `전체 덱: ${game.deck.length}장`;
+        document.getElementById("draw-count").textContent = String(game.drawPile.length);
+        document.getElementById("discard-count").textContent = String(game.discardPile.length);
+        document.getElementById("score-badge").textContent = `현재 점수: ${game.score}`;
+
+        renderHand();
+      }
+
+      function renderHand() {
+        const handEl = document.getElementById("hand-area");
+        handEl.innerHTML = "";
+        const total = game.hand.length;
+
+        game.hand.forEach((cardInst, idx) => {
+          const spec = CARD_CATALOG[cardInst.key];
+          const playable = game.energy >= spec.cost && !game.paused && !game.gameOver;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "card-btn" + (card.upgraded ? " upgraded" : "");
-          btn.dataset.handIdx = String(idx);
-          btn.disabled = run.phase !== "COMBAT" || run.isPaused || run.player.energy < card.cost;
-          const isAtk = card.type === "공격";
+          btn.className = `tcg-card type-${spec.type.toLowerCase()} ${cardInst.upgraded ? "upgraded" : ""} ${playable ? "" : "unplayable"}`;
+
+          const mid = (total - 1) / 2;
+          const offset = idx - mid;
+          const baseRot = game.reduceMotion ? 0 : offset * 3.2;
+          const baseY = game.reduceMotion ? 0 : Math.abs(offset) * 4;
+          btn.style.transform = `rotate(${baseRot}deg) translateY(${baseY}px)`;
+
           btn.innerHTML = `
-            <div>
-              <div class="card-top">
-                <span class="card-name">${card.name}</span>
-                <span class="card-cost">${card.cost}</span>
-              </div>
-              <span class="card-type ${isAtk ? "atk" : ""}">${isAtk ? "⚔ 공격" : "🛡 스킬"}</span>
-              <p class="card-desc">${formatCardDesc(card)}</p>
+            <div class="card-top">
+              <span class="cost-orb">${spec.cost}</span>
+              <span class="card-type-tag">${spec.type}</span>
             </div>
-            <div class="card-key">단축키 [${idx + 1}]</div>
+            <div class="card-art-frame">${spec.svg}</div>
+            <div class="card-title">${spec.name}${cardInst.upgraded ? "+" : ""}</div>
+            <div class="card-desc">${formatCardDesc(spec, cardInst.upgraded)}</div>
+            <div class="card-key-hint">[키 ${idx + 1}]</div>
           `;
-          handContainer.appendChild(btn);
+
+          /* 3D 마우스 틸트 & 홀로그램 광택 */
+          btn.addEventListener("mousemove", (e) => {
+            if (game.reduceMotion || !playable) return;
+            const r = btn.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const rotY = (px - 0.5) * 22;
+            const rotX = (0.5 - py) * 22;
+            btn.style.setProperty("--mx", `${px * 100}%`);
+            btn.style.setProperty("--my", `${py * 100}%`);
+            btn.style.transform = `translateY(-14px) scale(1.06) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          });
+
+          btn.addEventListener("mouseleave", () => {
+            btn.style.transform = `rotate(${baseRot}deg) translateY(${baseY}px)`;
+          });
+
+          btn.addEventListener("click", () => playCard(idx));
+          handEl.appendChild(btn);
         });
       }
 
-      document.getElementById("btn-mute").addEventListener("click", () => {
-        saveData.muted = !saveData.muted;
-        persistSaveData();
-        render();
-      });
-
-      document.getElementById("btn-motion").addEventListener("click", () => {
-        saveData.reducedMotion = !saveData.reducedMotion;
-        persistSaveData();
-        render();
-      });
-
-      document.getElementById("btn-pause").addEventListener("click", togglePause);
+      /* 컨트롤 버튼 & 단축키 */
+      document.getElementById("btn-end-turn").addEventListener("click", endTurn);
       document.getElementById("btn-restart").addEventListener("click", startNewRun);
 
-      document.getElementById("btn-reset-save").addEventListener("click", () => {
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (_e) {}
-        saveData = loadSaveData();
-        saveStatusText = "기록 초기화 완료";
-        saveStatusWarn = false;
-        render();
+      document.getElementById("btn-mute").addEventListener("click", (e) => {
+        game.muted = !game.muted;
+        e.target.textContent = `음소거: ${game.muted ? "ON" : "OFF"}`;
       });
 
-      document.getElementById("btn-end-turn").addEventListener("click", endTurn);
-
-      document.getElementById("hand-container").addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-hand-idx]");
-        if (!btn) return;
-        playCard(Number(btn.dataset.handIdx));
+      document.getElementById("btn-motion").addEventListener("click", (e) => {
+        game.reduceMotion = !game.reduceMotion;
+        document.body.classList.toggle("reduce-motion", game.reduceMotion);
+        e.target.textContent = `움직임 줄이기: ${game.reduceMotion ? "ON" : "OFF"}`;
+        renderHand();
       });
 
-      document.getElementById("panel-actions").addEventListener("click", (e) => {
-        const btn = e.target.closest("button");
-        if (!btn) return;
-        if (btn.dataset.rewardIdx !== undefined) {
-          selectReward(Number(btn.dataset.rewardIdx));
-        } else if (btn.dataset.action === "resume") {
-          togglePause();
-        } else if (btn.dataset.action === "restart") {
-          startNewRun();
+      document.getElementById("btn-pause").addEventListener("click", () => {
+        if (game.gameOver) return;
+        if (game.paused) {
+          closeModal();
+        } else if (!game.modalOpen) {
+          game.paused = true;
+          document.getElementById("btn-pause").textContent = "재개 (P)";
+          openModal(`
+            <h2 style="margin: 0 0 10px 0; color: var(--cyan);">⏸ GAME PAUSED</h2>
+            <p style="margin: 0 0 16px 0; color: #cbd5e1;">일시정지 상태입니다. 계속하려면 버튼을 누르거나 P 키를 입력하세요.</p>
+            <button type="button" id="resume-btn" style="background: var(--cyan); color: #060a18; font-weight: 900; padding: 8px 18px;">계속하기 (P)</button>
+          `);
+          document.getElementById("resume-btn").addEventListener("click", closeModal);
         }
+      });
+
+      document.getElementById("btn-reset-save").addEventListener("click", () => {
+        meta = { bestStage: 1, clears: 0, bestScore: 0 };
+        saveMeta("저장: 초기화 완료", false);
+        renderAll();
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.repeat) return;
-        const key = e.key.toLowerCase();
-        if (key === "p") {
-          togglePause();
-          return;
-        }
-        if (key === "r") {
-          startNewRun();
-          return;
-        }
-        if (!run || run.isPaused) return;
-
-        if (["1", "2", "3", "4", "5"].includes(key)) {
-          const idx = Number(key) - 1;
-          if (run.phase === "COMBAT") {
-            playCard(idx);
-          } else if (run.phase === "REWARD" && idx < 3) {
-            selectReward(idx);
-          }
-        } else if (key === "e" || key === " ") {
-          if (run.phase === "COMBAT" && document.activeElement.tagName !== "BUTTON") {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        const k = e.key.toLowerCase();
+        if (k >= "1" && k <= "5") {
+          playCard(Number(k) - 1);
+        } else if (k === "e" || e.code === "Space") {
+          if (!game.modalOpen) {
             e.preventDefault();
             endTurn();
           }
+        } else if (k === "p") {
+          document.getElementById("btn-pause").click();
+        } else if (k === "r") {
+          startNewRun();
         }
-      });
-
-      window.addEventListener("blur", () => {
-        lastTick = performance.now();
-      });
-      document.addEventListener("visibilitychange", () => {
-        lastTick = performance.now();
       });
 
       setInterval(() => {
-        const now = performance.now();
-        const delta = now - lastTick;
-        lastTick = now;
-        if (run && !run.isPaused && (run.phase === "COMBAT" || run.phase === "REWARD")) {
-          run.elapsedMs += delta;
-          document.getElementById("timer-label").textContent = formatTime(run.elapsedMs);
-        }
-      }, 250);
+        if (game.paused || game.modalOpen || game.gameOver) return;
+        game.elapsedSec += 1;
+        const m = String(Math.floor(game.elapsedSec / 60)).padStart(2, "0");
+        const s = String(game.elapsedSec % 60).padStart(2, "0");
+        document.getElementById("timer-label").textContent = `시간: ${m}:${s}`;
+      }, 1000);
 
+      loadMeta();
       startNewRun();
     })();
   </script>
