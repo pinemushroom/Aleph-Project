@@ -102,7 +102,7 @@
       background: var(--ps-subpanel);
       border: 1px solid var(--border);
       color: var(--cyan);
-      max-width: 620px;
+      max-width: 640px;
     }
 
     .status-toast.ok {
@@ -139,7 +139,7 @@
     .ps-body {
       flex: 1;
       display: grid;
-      grid-template-columns: 46px minmax(0, 1fr) 360px;
+      grid-template-columns: 46px minmax(0, 1fr) 375px;
       min-height: 0;
     }
 
@@ -274,18 +274,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       overflow: auto;
-      min-height: 440px;
+      min-height: 480px;
     }
 
     #preview-canvas {
       max-width: 100%;
-      max-height: 470px;
+      max-height: 520px;
       width: auto;
       height: auto;
       border: 1.5px solid var(--cyan);
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
       cursor: grab;
       touch-action: none;
       transform-origin: center center;
@@ -342,6 +342,12 @@
       border-left: 3px solid var(--cyan);
     }
 
+    .btn-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
     .btn-row-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -361,9 +367,9 @@
       border: 1px solid var(--border);
       background: var(--ps-subpanel);
       color: var(--text);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 7px;
+      padding: 5px 6px;
       text-align: center;
     }
 
@@ -405,9 +411,14 @@
       padding: 5px 7px;
     }
 
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
     textarea {
       resize: vertical;
-      min-height: 48px;
+      min-height: 44px;
     }
 
     input[type="range"] {
@@ -417,7 +428,7 @@
     }
 
     input[type="color"] {
-      width: 30px;
+      width: 28px;
       height: 24px;
       padding: 0;
       border: 1px solid var(--border);
@@ -491,7 +502,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 120px;
+      max-height: 125px;
       overflow-y: auto;
     }
 
@@ -532,7 +543,7 @@
         </div>
       </div>
       <div class="status-toast" id="status-banner" role="status" aria-live="polite">
-        STUDIO READY · PNG/JPEG 업로드 또는 기본 아트로 즉시 편집 가능
+        STUDIO READY · 실전 프리셋 및 고해상도 캔버스 엔진 활성화됨
       </div>
     </header>
 
@@ -547,10 +558,11 @@
       </div>
 
       <div class="opt-group">
-        <strong style="color: var(--cyan);">빠른 프리셋:</strong>
+        <strong style="color: var(--cyan);">실전 프리셋:</strong>
         <button type="button" class="ps-btn" data-preset="devlog">개발 로그형</button>
         <button type="button" class="ps-btn" data-preset="game">게임 패치형</button>
         <button type="button" class="ps-btn" data-preset="cardnews">카드뉴스형</button>
+        <button type="button" class="ps-btn" data-preset="showcase">인디 쇼케이스</button>
       </div>
 
       <div class="opt-group">
@@ -562,10 +574,11 @@
     <div class="ps-body">
       <aside class="ps-tooldock" aria-label="포토샵 도구 모음">
         <button type="button" class="tool-icon-btn active" id="tool-move" title="이동 도구 (V) - 캔버스 직접 드래그">✥</button>
-        <button type="button" class="tool-icon-btn" id="tool-type" title="문자 도구 (T) - 문구 편집기 포커스">T</button>
+        <button type="button" class="tool-icon-btn" id="tool-type" title="문자 도구 (T) - 대제목 편집기 포커스">T</button>
         <button type="button" class="tool-icon-btn" id="tool-center" title="정중앙 스냅 정렬">⌖</button>
         <div class="tool-divider"></div>
-        <button type="button" class="tool-icon-btn active" id="tool-box" title="반투명 텍스트 박스 토글">▣</button>
+        <button type="button" class="tool-icon-btn active" id="tool-box" title="카드 프레임 순환 전환">▣</button>
+        <button type="button" class="tool-icon-btn active" id="tool-glow" title="네온 글로우 효과 토글">✦</button>
         <button type="button" class="tool-icon-btn" id="tool-guides" title="안전 여백 가이드선 표시/숨김">⊞</button>
         <div class="tool-divider"></div>
         <button type="button" class="tool-icon-btn" id="tool-zoom-in" title="캔버스 확대 (+)">+</button>
@@ -576,7 +589,7 @@
       <main class="ps-viewport">
         <div class="doc-tab-bar">
           <div class="doc-tab" id="doc-tab-title">card-project.psd @ 100% (1:1, RGB/8)</div>
-          <span style="font-size: 11px; color: var(--muted);">💡 캔버스 위 문구를 마우스로 드래그해 자유 이동</span>
+          <span style="font-size: 11px; color: var(--muted);">💡 캔버스 위 카드를 마우스로 드래그해 자유 배치</span>
         </div>
 
         <div class="ruler-grid">
@@ -594,7 +607,7 @@
 
         <footer class="ps-statusbar">
           <span id="status-dim">문서: 1080 × 1080 px | 72 ppi | RGB/8</span>
-          <span id="status-zoom">배율: 100% · 좌표: (50%, 50%)</span>
+          <span id="status-zoom">배율: 100% · 좌표: (50%, 52%)</span>
           <span style="color: var(--emerald);">EXIF 위치 메타데이터: 0건</span>
         </footer>
       </main>
@@ -602,7 +615,7 @@
       <aside class="ps-rightdock" aria-label="속성 및 레이어 패널">
         <section class="dock-section">
           <div class="dock-header">
-            <span>1. IMAGE & BACKGROUND</span>
+            <span>1. IMAGE & STAGE ART</span>
             <span>PNG · JPEG</span>
           </div>
           <div class="btn-row-2">
@@ -615,20 +628,34 @@
               <button type="button" class="ps-btn" id="btn-fit-contain">Contain</button>
             </div>
           </div>
-          <div class="btn-row-3" id="art-group">
-            <button type="button" class="ps-btn active" data-art="cyber-grid">아트: 개발로그</button>
-            <button type="button" class="ps-btn" data-art="dungeon-core">아트: 게임코어</button>
-            <button type="button" class="ps-btn" data-art="neon-card">아트: 카드뉴스</button>
+          <div class="btn-row-4" id="art-group">
+            <button type="button" class="ps-btn active" data-art="cyber-grid">사이버그리드</button>
+            <button type="button" class="ps-btn" data-art="dungeon-core">아스트롤라베</button>
+            <button type="button" class="ps-btn" data-art="neon-card">글래스스테이지</button>
+            <button type="button" class="ps-btn" data-art="holo-poster">홀로포스터</button>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between;"><span>배경 어둡기 (텍스트 대비 보정)</span><span id="val-dim">15%</span></div>
+            <input type="range" id="bg-dim" min="0" max="75" value="15" />
           </div>
         </section>
 
         <section class="dock-section">
           <div class="dock-header">
-            <span>2. CHARACTER & ALIGN</span>
-            <span>TEXT LAYER</span>
+            <span>2. TYPOGRAPHY & CARD</span>
+            <span>HIERARCHY</span>
           </div>
-          <textarea id="text-input" placeholder="합성할 문구를 입력하세요 (Enter 줄바꿈 · 이모지 지원)">DEV LOG #01 🚀
-Canvas 기반 실시간 이미지 합성기</textarea>
+          <input type="text" id="badge-input" placeholder="상단 배지 태그 (예: DEVLOG // 01)" value="DEVLOG // 01 · ENGINE UPDATE" maxlength="36" />
+          <textarea id="text-input" placeholder="메인 헤드라인 입력 (Enter 줄바꿈 지원)">픽셀 셰이더 &
+실시간 타격감 엔진</textarea>
+          <textarea id="subtext-input" style="min-height: 38px;" placeholder="서브 설명 문구 (비워두면 자동 숨김)">프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용</textarea>
+
+          <div class="btn-row-4" id="box-style-group">
+            <button type="button" class="ps-btn active" data-box="glass">글래스카드</button>
+            <button type="button" class="ps-btn" data-box="hud">사이버HUD</button>
+            <button type="button" class="ps-btn" data-box="accent">사이드바</button>
+            <button type="button" class="ps-btn" data-box="none">배경없음</button>
+          </div>
 
           <div class="btn-row-3">
             <button type="button" class="ps-btn" data-align-h="left">좌측</button>
@@ -644,33 +671,33 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           <div class="btn-row-2">
             <div>
               <div style="display:flex; justify-content:space-between;"><span>X 위치</span><span id="val-x">50%</span></div>
-              <input type="range" id="pos-x" min="5" max="95" value="50" />
+              <input type="range" id="pos-x" min="6" max="94" value="50" />
             </div>
             <div>
-              <div style="display:flex; justify-content:space-between;"><span>Y 위치</span><span id="val-y">50%</span></div>
-              <input type="range" id="pos-y" min="8" max="92" value="50" />
+              <div style="display:flex; justify-content:space-between;"><span>Y 위치</span><span id="val-y">52%</span></div>
+              <input type="range" id="pos-y" min="10" max="90" value="52" />
             </div>
           </div>
 
           <div class="btn-row-2">
             <div>
-              <div style="display:flex; justify-content:space-between;"><span>크기</span><span id="val-size">54px</span></div>
-              <input type="range" id="font-size" min="24" max="110" value="54" />
+              <div style="display:flex; justify-content:space-between;"><span>제목 크기</span><span id="val-size">62px</span></div>
+              <input type="range" id="font-size" min="28" max="108" value="62" />
             </div>
             <div>
-              <div style="display:flex; justify-content:space-between;"><span>외곽선</span><span id="val-stroke">6px</span></div>
-              <input type="range" id="stroke-width" min="0" max="16" value="6" />
+              <div style="display:flex; justify-content:space-between;"><span>외곽선</span><span id="val-stroke">4px</span></div>
+              <input type="range" id="stroke-width" min="0" max="14" value="4" />
             </div>
           </div>
 
           <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-            <input type="color" id="text-color" value="#f8fafc" aria-label="글자 색상" />
-            <button type="button" class="swatch" data-color="#f8fafc" style="background:#f8fafc" aria-label="흰색"></button>
+            <input type="color" id="text-color" value="#f8fafc" aria-label="포인트/제목 색상" />
+            <button type="button" class="swatch" data-color="#f8fafc" style="background:#f8fafc" aria-label="화이트"></button>
             <button type="button" class="swatch" data-color="#00f5d4" style="background:#00f5d4" aria-label="시안"></button>
             <button type="button" class="swatch" data-color="#ffd166" style="background:#ffd166" aria-label="골드"></button>
             <button type="button" class="swatch" data-color="#ff2a85" style="background:#ff2a85" aria-label="마젠타"></button>
             <button type="button" class="swatch" data-color="#34d399" style="background:#34d399" aria-label="에메랄드"></button>
-            <button type="button" class="ps-btn active" id="btn-toggle-box" style="margin-left:auto;">배경박스: ON</button>
+            <button type="button" class="ps-btn active" id="btn-toggle-glow" style="margin-left:auto;">네온글로우: ON</button>
           </div>
         </section>
 
@@ -681,17 +708,17 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           </div>
           <div class="layer-stack">
             <div class="layer-row selected">
-              <button type="button" class="eye-btn" id="eye-text-layer" title="텍스트 레이어 표시/숨김">👁️</button>
+              <button type="button" class="eye-btn" id="eye-text-layer" title="타이포그래피 레이어 표시/숨김">👁️</button>
               <div class="layer-thumb">T</div>
               <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                <strong id="layer-text-label">T · DEV LOG #01 🚀</strong>
+                <strong id="layer-text-label">T · 픽셀 셰이더 &</strong>
               </div>
             </div>
             <div class="layer-row">
               <button type="button" class="eye-btn" id="eye-bg-layer" title="배경 레이어 표시/숨김">👁️</button>
               <div class="layer-thumb">BG</div>
               <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                <span id="layer-bg-label">기본 아트 (개발로그)</span>
+                <span id="layer-bg-label">스테이지 (사이버그리드)</span>
               </div>
             </div>
           </div>
@@ -703,12 +730,12 @@ Canvas 기반 실시간 이미지 합성기</textarea>
             <span id="tpl-count">0개</span>
           </div>
           <div style="display: flex; gap: 4px;">
-            <input type="text" id="tpl-name-input" placeholder="템플릿 이름 입력..." maxlength="30" />
+            <input type="text" id="tpl-name-input" placeholder="새 템플릿 이름..." maxlength="30" />
             <button type="button" class="ps-btn ps-primary" id="btn-create-tpl" style="flex-shrink:0;">+ 생성</button>
           </div>
           <div class="tpl-list" id="template-list"></div>
 
-          <textarea id="json-input" placeholder='JSON 배열 붙여넣기 ([{"id":"...","name":"..."}])' style="min-height: 38px; font-family: ui-monospace, monospace; font-size: 11px;"></textarea>
+          <textarea id="json-input" placeholder='JSON 배열 붙여넣기 ([{"id":"...","name":"..."}])' style="min-height: 36px; font-family: ui-monospace, monospace; font-size: 11px;"></textarea>
           <div class="btn-row-3">
             <button type="button" class="ps-btn" id="btn-export-json">JSON 내보내기</button>
             <button type="button" class="ps-btn" id="btn-import-json-text">JSON 복원</button>
@@ -724,7 +751,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
 
   <script>
     (function () {
-      const TPL_STORAGE_KEY = "aleph_card_studio_templates_v1";
+      const TPL_STORAGE_KEY = "aleph_card_studio_templates_v2";
 
       const RATIOS = {
         "1:1": { w: 1080, h: 1080, label: "1:1" },
@@ -735,63 +762,166 @@ Canvas 기반 실시간 이미지 합성기</textarea>
       const PRESETS = {
         devlog: {
           artId: "cyber-grid",
-          text: "DEV LOG #01 🚀\nCanvas 기반 실시간 이미지 합성기",
+          badge: "DEVLOG // 01 · ENGINE UPDATE",
+          text: "픽셀 셰이더 &\n실시간 타격감 엔진",
+          subtext: "프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용",
           xPct: 50,
-          yPct: 50,
+          yPct: 52,
           textAlign: "center",
-          fontSize: 54,
+          fontSize: 62,
           color: "#f8fafc",
-          strokeWidth: 6,
-          bgBox: true
+          accentColor: "#00f5d4",
+          strokeWidth: 4,
+          boxStyle: "glass",
+          glow: true,
+          bgDim: 15
         },
         game: {
           artId: "dungeon-core",
-          text: "PATCH NOTE v1.2 ⚔️\n신규 보스 & 카드 강화 시스템 추가",
+          badge: "PATCH NOTE v2.4 · SEASON 03",
+          text: "심연의 아스트롤라베\n신규 보스 & 룬 각성",
+          subtext: "하드코어 레이드 개방 · 신규 아티팩트 12종 및 밸런스 전면 개편",
           xPct: 50,
-          yPct: 80,
+          yPct: 76,
           textAlign: "center",
-          fontSize: 52,
+          fontSize: 58,
           color: "#ffd166",
-          strokeWidth: 7,
-          bgBox: true
+          accentColor: "#ff2a85",
+          strokeWidth: 5,
+          boxStyle: "hud",
+          glow: true,
+          bgDim: 10
         },
         cardnews: {
           artId: "neon-card",
-          text: "핵심 요약 카드뉴스 📌\n1. 클라이언트 100% 로컬 처리\n2. 개인정보·위치정보 0건",
-          xPct: 12,
-          yPct: 48,
+          badge: "TECH INSIGHT · 01 / 05",
+          text: "서버 업로드 제로,\n브라우저가 곧 스튜디오",
+          subtext: "EXIF 위치 메타데이터 자동 제거와 Canvas 2D 하드웨어 가속으로 완성하는 안전한 카드뉴스",
+          xPct: 11,
+          yPct: 50,
           textAlign: "left",
-          fontSize: 48,
+          fontSize: 54,
+          color: "#f8fafc",
+          accentColor: "#00f5d4",
+          strokeWidth: 2,
+          boxStyle: "accent",
+          glow: false,
+          bgDim: 12
+        },
+        showcase: {
+          artId: "holo-poster",
+          badge: "INDIE ARCADE SHOWCASE",
+          text: "ALEPH PROJECT\nEDITION 2026",
+          subtext: "PLAYABLE DEMO NOW AVAILABLE · WEB CANVAS & RETRO SYNTH",
+          xPct: 50,
+          yPct: 50,
+          textAlign: "center",
+          fontSize: 68,
           color: "#00f5d4",
-          strokeWidth: 4,
-          bgBox: true
+          accentColor: "#ffd166",
+          strokeWidth: 5,
+          boxStyle: "hud",
+          glow: true,
+          bgDim: 8
         }
       };
 
-      const state = {
-        ratio: "1:1",
-        artId: "cyber-grid",
-        uploadedImage: null,
-        uploadedName: "",
-        fitMode: "cover",
-        text: "DEV LOG #01 🚀\nCanvas 기반 실시간 이미지 합성기",
-        xPct: 50,
-        yPct: 50,
-        textAlign: "center",
-        fontSize: 54,
-        color: "#f8fafc",
-        strokeWidth: 6,
-        bgBox: true,
-        showTextLayer: true,
-        showBgLayer: true,
-        showGuides: false,
-        zoomPct: 100,
-        isDragging: false
-      };
+      const DEFAULT_STARTER_TEMPLATES = [
+        {
+          id: "starter_devlog_01",
+          name: "개발로그 썸네일 (기본)",
+          ratio: "1:1",
+          artId: "cyber-grid",
+          badge: "DEVLOG // 01 · ENGINE UPDATE",
+          text: "픽셀 셰이더 &\n실시간 타격감 엔진",
+          subtext: "프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용",
+          xPct: 50,
+          yPct: 52,
+          textAlign: "center",
+          fontSize: 62,
+          color: "#f8fafc",
+          accentColor: "#00f5d4",
+          strokeWidth: 4,
+          boxStyle: "glass",
+          glow: true,
+          bgDim: 15
+        },
+        {
+          id: "starter_patch_02",
+          name: "게임 패치노트 하단형",
+          ratio: "4:5",
+          artId: "dungeon-core",
+          badge: "PATCH NOTE v2.4 · SEASON 03",
+          text: "심연의 아스트롤라베\n신규 보스 & 룬 각성",
+          subtext: "하드코어 레이드 개방 · 신규 아티팩트 12종 및 밸런스 전면 개편",
+          xPct: 50,
+          yPct: 78,
+          textAlign: "center",
+          fontSize: 58,
+          color: "#ffd166",
+          accentColor: "#ff2a85",
+          strokeWidth: 5,
+          boxStyle: "hud",
+          glow: true,
+          bgDim: 10
+        },
+        {
+          id: "starter_cardnews_03",
+          name: "에디토리얼 카드뉴스",
+          ratio: "1:1",
+          artId: "neon-card",
+          badge: "TECH INSIGHT · 01 / 05",
+          text: "서버 업로드 제로,\n브라우저가 곧 스튜디오",
+          subtext: "EXIF 위치 메타데이터 자동 제거와 Canvas 2D 가속으로 완성하는 안전한 카드뉴스",
+          xPct: 11,
+          yPct: 50,
+          textAlign: "left",
+          fontSize: 54,
+          color: "#f8fafc",
+          accentColor: "#00f5d4",
+          strokeWidth: 2,
+          boxStyle: "accent",
+          glow: false,
+          bgDim: 12
+        }
+      ];
+
+      const state = Object.assign(
+        {
+          ratio: "1:1",
+          uploadedImage: null,
+          uploadedName: "",
+          fitMode: "cover",
+          showTextLayer: true,
+          showBgLayer: true,
+          showGuides: false,
+          zoomPct: 100,
+          isDragging: false
+        },
+        PRESETS.devlog
+      );
 
       const canvas = document.getElementById("preview-canvas");
       const ctx = canvas.getContext("2d");
       const statusBanner = document.getElementById("status-banner");
+
+      // 미세 필름 그레인 패턴 생성 (캔버스 질감 향상)
+      const grainPattern = (function createGrainPattern() {
+        const gCanvas = document.createElement("canvas");
+        gCanvas.width = 96;
+        gCanvas.height = 96;
+        const gCtx = gCanvas.getContext("2d");
+        const imgData = gCtx.createImageData(96, 96);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+          const v = Math.floor(Math.random() * 255);
+          imgData.data[i] = v;
+          imgData.data[i + 1] = v;
+          imgData.data[i + 2] = v;
+          imgData.data[i + 3] = 11;
+        }
+        gCtx.putImageData(imgData, 0, 0);
+        return ctx.createPattern(gCanvas, "repeat");
+      })();
 
       function setStatus(msg, type) {
         statusBanner.textContent = msg;
@@ -800,80 +930,241 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         if (type === "err") statusBanner.classList.add("err");
       }
 
+      function drawCornerMarks(c, w, h, color, inset, len) {
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = 3;
+        c.beginPath();
+        // 좌상
+        c.moveTo(inset, inset + len);
+        c.lineTo(inset, inset);
+        c.lineTo(inset + len, inset);
+        // 우상
+        c.moveTo(w - inset - len, inset);
+        c.lineTo(w - inset, inset);
+        c.lineTo(w - inset, inset + len);
+        // 좌하
+        c.moveTo(inset, h - inset - len);
+        c.lineTo(inset, h - inset);
+        c.lineTo(inset + len, h - inset);
+        // 우하
+        c.moveTo(w - inset - len, h - inset);
+        c.lineTo(w - inset, h - inset);
+        c.lineTo(w - inset, h - inset - len);
+        c.stroke();
+        c.restore();
+      }
+
       function drawBuiltInArt(c, w, h, artId) {
         c.save();
+
         if (artId === "cyber-grid") {
-          const grad = c.createLinearGradient(0, 0, w, h);
-          grad.addColorStop(0, "#060a18");
-          grad.addColorStop(0.5, "#0d1f45");
-          grad.addColorStop(1, "#09122e");
-          c.fillStyle = grad;
+          // 1. 딥 옵시디언 & 인디고 베이스
+          const bg = c.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, "#040816");
+          bg.addColorStop(0.55, "#0a1738");
+          bg.addColorStop(1, "#050b1f");
+          c.fillStyle = bg;
           c.fillRect(0, 0, w, h);
 
-          c.strokeStyle = "rgba(0, 245, 212, 0.16)";
+          // 2. 볼류메트릭 시안 & 마젠타 글로우 오브
+          const glow1 = c.createRadialGradient(w * 0.22, h * 0.22, 10, w * 0.22, h * 0.22, w * 0.55);
+          glow1.addColorStop(0, "rgba(0, 245, 212, 0.26)");
+          glow1.addColorStop(1, "rgba(0, 245, 212, 0)");
+          c.fillStyle = glow1;
+          c.fillRect(0, 0, w, h);
+
+          const glow2 = c.createRadialGradient(w * 0.82, h * 0.78, 10, w * 0.82, h * 0.78, w * 0.5);
+          glow2.addColorStop(0, "rgba(99, 102, 241, 0.28)");
+          glow2.addColorStop(1, "rgba(99, 102, 241, 0)");
+          c.fillStyle = glow2;
+          c.fillRect(0, 0, w, h);
+
+          // 3. 원근감 투시 그리드 바닥
+          const horizonY = h * 0.62;
+          c.strokeStyle = "rgba(0, 245, 212, 0.22)";
           c.lineWidth = 2;
-          for (let x = 0; x <= w; x += 72) {
+          for (let i = -8; i <= 8; i++) {
             c.beginPath();
-            c.moveTo(x, 0);
-            c.lineTo(x, h);
+            c.moveTo(w * 0.5 + i * 55, horizonY);
+            c.lineTo(w * 0.5 + i * 240, h);
             c.stroke();
           }
-          for (let y = 0; y <= h; y += 72) {
+          for (let row = 1; row <= 7; row++) {
+            const t = Math.pow(row / 7, 1.7);
+            const y = horizonY + t * (h - horizonY);
             c.beginPath();
             c.moveTo(0, y);
             c.lineTo(w, y);
             c.stroke();
           }
-          c.strokeStyle = "#00f5d4";
-          c.lineWidth = 6;
-          c.strokeRect(36, 36, w - 72, h - 72);
+
+          // 4. 상단 테크니컬 헤더 라인 & 도트 매트릭스
+          c.fillStyle = "rgba(0, 245, 212, 0.35)";
+          for (let gx = 64; gx <= 220; gx += 18) {
+            for (let gy = 64; gy <= 136; gy += 18) {
+              c.fillRect(gx, gy, 3, 3);
+            }
+          }
+          c.font = "700 18px ui-monospace, monospace";
+          c.fillStyle = "rgba(148, 163, 184, 0.65)";
+          c.textAlign = "right";
+          c.fillText("SYS.RENDER // 60FPS · RGB/8", w - 58, 78);
+
+          drawCornerMarks(c, w, h, "rgba(0, 245, 212, 0.75)", 38, 36);
         } else if (artId === "dungeon-core") {
-          const grad = c.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-          grad.addColorStop(0, "#450a26");
-          grad.addColorStop(0.55, "#151236");
-          grad.addColorStop(1, "#060a18");
-          c.fillStyle = grad;
+          // 1. 심연 크림슨 & 로열 퍼플 비네트
+          const bg = c.createRadialGradient(w * 0.5, h * 0.38, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+          bg.addColorStop(0, "#3b0a2a");
+          bg.addColorStop(0.45, "#140f33");
+          bg.addColorStop(1, "#050714");
+          c.fillStyle = bg;
           c.fillRect(0, 0, w, h);
 
-          c.strokeStyle = "rgba(255, 209, 102, 0.3)";
-          c.lineWidth = 5;
+          // 2. 다중 정밀 아스트롤라베 마법진/레이더 링
+          const cx = w * 0.5;
+          const cy = h * 0.38;
+          const baseR = Math.min(w, h) * 0.28;
+
+          // 코어 발광
+          const coreGlow = c.createRadialGradient(cx, cy, 4, cx, cy, baseR * 0.9);
+          coreGlow.addColorStop(0, "rgba(255, 209, 102, 0.55)");
+          coreGlow.addColorStop(0.35, "rgba(255, 42, 133, 0.28)");
+          coreGlow.addColorStop(1, "rgba(255, 42, 133, 0)");
+          c.fillStyle = coreGlow;
           c.beginPath();
-          c.arc(w * 0.5, h * 0.42, Math.min(w, h) * 0.25, 0, Math.PI * 2);
+          c.arc(cx, cy, baseR * 0.9, 0, Math.PI * 2);
+          c.fill();
+
+          // 외곽 눈금 링
+          c.strokeStyle = "rgba(255, 209, 102, 0.48)";
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.arc(cx, cy, baseR, 0, Math.PI * 2);
           c.stroke();
 
-          c.fillStyle = "rgba(255, 42, 133, 0.24)";
+          c.strokeStyle = "rgba(255, 42, 133, 0.55)";
+          c.lineWidth = 2;
+          c.setLineDash([14, 10]);
           c.beginPath();
-          c.moveTo(w * 0.5, h * 0.24);
-          c.lineTo(w * 0.65, h * 0.42);
-          c.lineTo(w * 0.5, h * 0.6);
-          c.lineTo(w * 0.35, h * 0.42);
+          c.arc(cx, cy, baseR * 0.76, 0, Math.PI * 2);
+          c.stroke();
+          c.setLineDash([]);
+
+          for (let deg = 0; deg < 360; deg += 15) {
+            const rad = (deg * Math.PI) / 180;
+            const r1 = baseR * 0.94;
+            const r2 = deg % 45 === 0 ? baseR * 1.08 : baseR * 1.02;
+            c.strokeStyle = deg % 45 === 0 ? "#ffd166" : "rgba(255, 209, 102, 0.35)";
+            c.lineWidth = deg % 45 === 0 ? 3 : 1.5;
+            c.beginPath();
+            c.moveTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
+            c.lineTo(cx + Math.cos(rad) * r2, cy + Math.sin(rad) * r2);
+            c.stroke();
+          }
+
+          // 중앙 입체 크리스탈 다이아몬드
+          const dR = baseR * 0.42;
+          c.fillStyle = "rgba(255, 209, 102, 0.22)";
+          c.strokeStyle = "#ffd166";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(cx, cy - dR);
+          c.lineTo(cx + dR * 0.72, cy);
+          c.lineTo(cx, cy + dR);
+          c.lineTo(cx - dR * 0.72, cy);
+          c.closePath();
+          c.fill();
+          c.stroke();
+
+          // 부유 에너지 파티클
+          const sparks = [
+            [0.24, 0.26, 5], [0.76, 0.22, 4], [0.18, 0.52, 6],
+            [0.82, 0.48, 5], [0.34, 0.18, 3], [0.68, 0.56, 4]
+          ];
+          sparks.forEach(([sx, sy, sr]) => {
+            c.fillStyle = "#ffd166";
+            c.beginPath();
+            c.arc(w * sx, h * sy, sr, 0, Math.PI * 2);
+            c.fill();
+          });
+
+          // 이중 골드 프레임
+          c.strokeStyle = "rgba(255, 209, 102, 0.5)";
+          c.lineWidth = 2;
+          c.strokeRect(34, 34, w - 68, h - 68);
+          drawCornerMarks(c, w, h, "#ffd166", 26, 42);
+        } else if (artId === "neon-card") {
+          // 에디토리얼 메쉬 그라데이션 & 대각선 스포트라이트
+          const bg = c.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, "#081226");
+          bg.addColorStop(0.5, "#111b3d");
+          bg.addColorStop(1, "#09182e");
+          c.fillStyle = bg;
+          c.fillRect(0, 0, w, h);
+
+          // 대각선 빛줄기
+          c.save();
+          c.translate(w * 0.5, h * 0.5);
+          c.rotate((-28 * Math.PI) / 180);
+          const beam = c.createLinearGradient(-w, 0, w, 0);
+          beam.addColorStop(0, "rgba(0, 245, 212, 0)");
+          beam.addColorStop(0.5, "rgba(0, 245, 212, 0.14)");
+          beam.addColorStop(1, "rgba(0, 245, 212, 0)");
+          c.fillStyle = beam;
+          c.fillRect(-w, -180, w * 2, 360);
+          c.restore();
+
+          // 외곽 장식 라인 & 페이지 인덱스 표시
+          c.strokeStyle = "rgba(248, 250, 252, 0.16)";
+          c.lineWidth = 2;
+          c.strokeRect(48, 48, w - 96, h - 96);
+
+          c.fillStyle = "rgba(0, 245, 212, 0.85)";
+          c.fillRect(48, 48, 140, 6);
+
+          c.font = "700 18px ui-monospace, monospace";
+          c.fillStyle = "rgba(203, 213, 225, 0.65)";
+          c.textAlign = "left";
+          c.fillText("ARCADE EDITORIAL SERIES", 72, h - 72);
+        } else {
+          // 홀로그램 아케이드 포스터
+          const bg = c.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, "#060814");
+          bg.addColorStop(0.5, "#17113b");
+          bg.addColorStop(1, "#061926");
+          c.fillStyle = bg;
+          c.fillRect(0, 0, w, h);
+
+          // 프리즘 웨이브 밴드
+          const prism = c.createLinearGradient(0, h * 0.15, w, h * 0.85);
+          prism.addColorStop(0, "rgba(0, 245, 212, 0.32)");
+          prism.addColorStop(0.5, "rgba(255, 42, 133, 0.28)");
+          prism.addColorStop(1, "rgba(255, 209, 102, 0.32)");
+          c.fillStyle = prism;
+          c.beginPath();
+          c.moveTo(0, h * 0.25);
+          c.bezierCurveTo(w * 0.35, h * 0.05, w * 0.65, h * 0.45, w, h * 0.2);
+          c.lineTo(w, h * 0.8);
+          c.bezierCurveTo(w * 0.65, h * 0.95, w * 0.35, h * 0.55, 0, h * 0.78);
           c.closePath();
           c.fill();
 
-          c.strokeStyle = "#ffd166";
-          c.lineWidth = 5;
-          c.strokeRect(32, 32, w - 64, h - 64);
-        } else {
-          const grad = c.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "#0b132b");
-          grad.addColorStop(1, "#1c1447");
-          c.fillStyle = grad;
-          c.fillRect(0, 0, w, h);
+          // 스캔라인 효과
+          c.fillStyle = "rgba(4, 7, 18, 0.28)";
+          for (let sy = 0; sy < h; sy += 8) {
+            c.fillRect(0, sy, w, 3);
+          }
 
-          c.fillStyle = "rgba(0, 245, 212, 0.14)";
-          c.beginPath();
-          c.arc(w * 0.85, h * 0.15, 240, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "rgba(255, 42, 133, 0.14)";
-          c.beginPath();
-          c.arc(w * 0.15, h * 0.85, 260, 0, Math.PI * 2);
-          c.fill();
-
-          c.strokeStyle = "rgba(248, 250, 252, 0.28)";
-          c.lineWidth = 4;
-          c.strokeRect(44, 44, w - 88, h - 88);
+          drawCornerMarks(c, w, h, "#00f5d4", 36, 48);
         }
+
+        // 미세 필름 그레인 오버레이
+        if (grainPattern) {
+          c.fillStyle = grainPattern;
+          c.fillRect(0, 0, w, h);
+        }
+
         c.restore();
       }
 
@@ -923,78 +1214,237 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
+        // 1. 배경 레이어
         if (state.showBgLayer) {
           if (state.uploadedImage) {
             drawUploadedImage(ctx, state.uploadedImage, w, h, state.fitMode);
           } else {
             drawBuiltInArt(ctx, w, h, state.artId);
           }
+
+          if (state.bgDim > 0) {
+            ctx.save();
+            ctx.fillStyle = `rgba(4, 7, 18, ${(state.bgDim / 100).toFixed(2)})`;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+          }
         }
 
+        // 2. 타이포그래피 & 카드 레이어
         if (state.showTextLayer) {
-          const fontFamily = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-          ctx.font = `800 ${state.fontSize}px ${fontFamily}`;
-          ctx.textBaseline = "top";
-          ctx.textAlign = state.textAlign;
+          const sansFont = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          const monoFont = 'ui-monospace, "Cascadia Code", "Consolas", monospace';
+          const maxContentW = w * 0.82;
 
-          const maxTextWidth = w * 0.86;
-          const lines = wrapTextLines(ctx, state.text, maxTextWidth);
+          // 배지 측정
+          const badgeText = (state.badge || "").trim();
+          const badgeFontSize = Math.max(18, Math.round(state.fontSize * 0.34));
+          let badgeW = 0;
+          const badgeH = badgeText ? badgeFontSize + 18 : 0;
+          if (badgeText) {
+            ctx.font = `800 ${badgeFontSize}px ${monoFont}`;
+            badgeW = Math.min(maxContentW, ctx.measureText(badgeText).width + 34);
+          }
 
-          if (lines.length > 0) {
-            const lineHeight = Math.round(state.fontSize * 1.28);
-            const totalHeight = lines.length * lineHeight;
-            let maxMeasuredW = 0;
-            lines.forEach((ln) => {
-              const mw = ctx.measureText(ln).width;
-              if (mw > maxMeasuredW) maxMeasuredW = mw;
-            });
+          // 대제목 측정
+          ctx.font = `900 ${state.fontSize}px ${sansFont}`;
+          const titleLines = wrapTextLines(ctx, state.text, maxContentW);
+          const titleLineH = Math.round(state.fontSize * 1.24);
+          let titleMaxW = 0;
+          titleLines.forEach((ln) => {
+            const mw = ctx.measureText(ln).width;
+            if (mw > titleMaxW) titleMaxW = mw;
+          });
 
+          // 서브 카피 측정
+          const subFontSize = Math.max(20, Math.round(state.fontSize * 0.42));
+          ctx.font = `500 ${subFontSize}px ${sansFont}`;
+          const subLines = wrapTextLines(ctx, state.subtext, maxContentW);
+          const subLineH = Math.round(subFontSize * 1.42);
+          let subMaxW = 0;
+          subLines.forEach((ln) => {
+            const mw = ctx.measureText(ln).width;
+            if (mw > subMaxW) subMaxW = mw;
+          });
+
+          const hasAnyContent = badgeText || titleLines.length > 0 || subLines.length > 0;
+          if (hasAnyContent) {
+            const gapAfterBadge = badgeText && titleLines.length > 0 ? 18 : 0;
+            const dividerH = titleLines.length > 0 && subLines.length > 0 ? 24 : 0;
+            const totalContentH =
+              badgeH +
+              gapAfterBadge +
+              titleLines.length * titleLineH +
+              dividerH +
+              subLines.length * subLineH;
+
+            const blockMaxW = Math.max(badgeW, titleMaxW, subMaxW, 240);
             const anchorX = Math.round((state.xPct / 100) * w);
-            let topY = Math.round((state.yPct / 100) * h - totalHeight / 2);
-            topY = Math.max(24, Math.min(h - totalHeight - 24, topY));
+            let topY = Math.round((state.yPct / 100) * h - totalContentH / 2);
+            topY = Math.max(36, Math.min(h - totalContentH - 36, topY));
 
-            let boxLeft = anchorX;
-            if (state.textAlign === "center") boxLeft = anchorX - maxMeasuredW / 2;
-            else if (state.textAlign === "right") boxLeft = anchorX - maxMeasuredW;
+            let blockLeft = anchorX;
+            if (state.textAlign === "center") blockLeft = anchorX - blockMaxW / 2;
+            else if (state.textAlign === "right") blockLeft = anchorX - blockMaxW;
 
-            const padX = 24;
-            const padY = 16;
-            const rectX = Math.max(12, boxLeft - padX);
-            const rectY = Math.max(12, topY - padY);
-            const rectW = Math.min(w - 24, maxMeasuredW + padX * 2);
-            const rectH = totalHeight + padY * 2;
+            const padX = 34;
+            const padY = 28;
+            const rectX = Math.max(20, blockLeft - padX);
+            const rectY = Math.max(20, topY - padY);
+            const rectW = Math.min(w - 40, blockMaxW + padX * 2);
+            const rectH = totalContentH + padY * 2;
+            const accent = state.accentColor || "#00f5d4";
 
-            if (state.bgBox) {
+            // 카드 컨테이너 렌더링
+            if (state.boxStyle !== "none") {
               ctx.save();
-              ctx.fillStyle = "rgba(6, 10, 24, 0.78)";
-              ctx.beginPath();
-              if (typeof ctx.roundRect === "function") {
-                ctx.roundRect(rectX, rectY, rectW, rectH, 16);
-              } else {
-                ctx.rect(rectX, rectY, rectW, rectH);
+              if (state.boxStyle === "glass") {
+                ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+                ctx.shadowBlur = 32;
+                ctx.shadowOffsetY = 12;
+                ctx.fillStyle = "rgba(8, 14, 34, 0.74)";
+                ctx.beginPath();
+                if (typeof ctx.roundRect === "function") ctx.roundRect(rectX, rectY, rectW, rectH, 20);
+                else ctx.rect(rectX, rectY, rectW, rectH);
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // 상단 스페큘러 하이라이트 라인
+                const rim = ctx.createLinearGradient(rectX, rectY, rectX + rectW, rectY);
+                rim.addColorStop(0, "rgba(0, 245, 212, 0)");
+                rim.addColorStop(0.5, accent);
+                rim.addColorStop(1, "rgba(0, 245, 212, 0)");
+                ctx.strokeStyle = rim;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(rectX + 24, rectY + 1);
+                ctx.lineTo(rectX + rectW - 24, rectY + 1);
+                ctx.stroke();
+              } else if (state.boxStyle === "hud") {
+                ctx.fillStyle = "rgba(5, 9, 22, 0.84)";
+                ctx.fillRect(rectX, rectY, rectW, rectH);
+                ctx.strokeStyle = "rgba(0, 245, 212, 0.28)";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(rectX, rectY, rectW, rectH);
+
+                // 4모서리 테크니컬 브래킷
+                const bLen = 22;
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(rectX, rectY + bLen); ctx.lineTo(rectX, rectY); ctx.lineTo(rectX + bLen, rectY);
+                ctx.moveTo(rectX + rectW - bLen, rectY); ctx.lineTo(rectX + rectW, rectY); ctx.lineTo(rectX + rectW, rectY + bLen);
+                ctx.moveTo(rectX, rectY + rectH - bLen); ctx.lineTo(rectX, rectY + rectH); ctx.lineTo(rectX + bLen, rectY + rectH);
+                ctx.moveTo(rectX + rectW - bLen, rectY + rectH); ctx.lineTo(rectX + rectW, rectY + rectH); ctx.lineTo(rectX + rectW, rectY + rectH - bLen);
+                ctx.stroke();
+              } else if (state.boxStyle === "accent") {
+                const grad = ctx.createLinearGradient(rectX, rectY, rectX + rectW, rectY);
+                grad.addColorStop(0, "rgba(6, 11, 28, 0.88)");
+                grad.addColorStop(1, "rgba(6, 11, 28, 0.45)");
+                ctx.fillStyle = grad;
+                ctx.fillRect(rectX, rectY, rectW, rectH);
+
+                ctx.fillStyle = accent;
+                ctx.fillRect(rectX, rectY, 8, rectH);
               }
-              ctx.fill();
-              ctx.strokeStyle = "rgba(0, 245, 212, 0.5)";
-              ctx.lineWidth = 2;
-              ctx.stroke();
               ctx.restore();
             }
 
-            ctx.save();
-            ctx.lineJoin = "round";
-            ctx.miterLimit = 2;
-            lines.forEach((ln, idx) => {
-              const ly = topY + idx * lineHeight;
-              if (state.strokeWidth > 0) {
-                ctx.strokeStyle = "#040712";
-                ctx.lineWidth = state.strokeWidth;
-                ctx.strokeText(ln, anchorX, ly);
-              }
-              ctx.fillStyle = state.color;
-              ctx.fillText(ln, anchorX, ly);
-            });
-            ctx.restore();
+            let cursorY = topY;
 
+            // 1) 배지 Pill 렌더링
+            if (badgeText) {
+              ctx.save();
+              ctx.font = `800 ${badgeFontSize}px ${monoFont}`;
+              let pillX = anchorX;
+              if (state.textAlign === "center") pillX = anchorX - badgeW / 2;
+              else if (state.textAlign === "right") pillX = anchorX - badgeW;
+
+              ctx.fillStyle = "rgba(0, 245, 212, 0.14)";
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              if (typeof ctx.roundRect === "function") ctx.roundRect(pillX, cursorY, badgeW, badgeH, 999);
+              else ctx.rect(pillX, cursorY, badgeW, badgeH);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = accent;
+              ctx.textBaseline = "middle";
+              ctx.textAlign = "center";
+              ctx.fillText(badgeText, pillX + badgeW / 2, cursorY + badgeH / 2 + 1);
+              ctx.restore();
+
+              cursorY += badgeH + gapAfterBadge;
+            }
+
+            // 2) 대제목 렌더링
+            if (titleLines.length > 0) {
+              ctx.save();
+              ctx.font = `900 ${state.fontSize}px ${sansFont}`;
+              ctx.textBaseline = "top";
+              ctx.textAlign = state.textAlign;
+              ctx.lineJoin = "round";
+              ctx.miterLimit = 2;
+
+              if (state.glow) {
+                ctx.shadowColor = state.color === "#f8fafc" ? accent : state.color;
+                ctx.shadowBlur = 22;
+              } else {
+                ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetY = 4;
+              }
+
+              titleLines.forEach((ln, idx) => {
+                const ly = cursorY + idx * titleLineH;
+                if (state.strokeWidth > 0) {
+                  ctx.strokeStyle = "#040712";
+                  ctx.lineWidth = state.strokeWidth;
+                  ctx.strokeText(ln, anchorX, ly);
+                }
+                ctx.fillStyle = state.color;
+                ctx.fillText(ln, anchorX, ly);
+              });
+              ctx.restore();
+
+              cursorY += titleLines.length * titleLineH;
+            }
+
+            // 3) 구분선 & 서브 카피 렌더링
+            if (subLines.length > 0) {
+              if (titleLines.length > 0) {
+                ctx.save();
+                const divW = Math.min(120, blockMaxW * 0.35);
+                let divX = anchorX;
+                if (state.textAlign === "center") divX = anchorX - divW / 2;
+                else if (state.textAlign === "right") divX = anchorX - divW;
+                ctx.fillStyle = accent;
+                ctx.fillRect(divX, cursorY + 10, divW, 3);
+                ctx.restore();
+                cursorY += dividerH;
+              }
+
+              ctx.save();
+              ctx.font = `500 ${subFontSize}px ${sansFont}`;
+              ctx.textBaseline = "top";
+              ctx.textAlign = state.textAlign;
+              ctx.fillStyle = "#cbd5e1";
+              ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+              ctx.shadowBlur = 8;
+
+              subLines.forEach((ln, idx) => {
+                ctx.fillText(ln, anchorX, cursorY + idx * subLineH);
+              });
+              ctx.restore();
+            }
+
+            // 드래그 중 바운딩 가이드
             if (!forExport && state.isDragging) {
               ctx.save();
               ctx.strokeStyle = "#ffd166";
@@ -1006,6 +1456,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           }
         }
 
+        // 3. 안전 가이드선
         if (!forExport && state.showGuides) {
           ctx.save();
           ctx.strokeStyle = "rgba(0, 245, 212, 0.55)";
@@ -1029,6 +1480,10 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         document.querySelectorAll("#art-group button").forEach((b) => {
           b.classList.toggle("active", !state.uploadedImage && b.dataset.art === state.artId);
         });
+        document.querySelectorAll("#box-style-group button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.box === state.boxStyle);
+        });
+
         document.getElementById("btn-fit-cover").classList.toggle("active", state.fitMode === "cover");
         document.getElementById("btn-fit-contain").classList.toggle("active", state.fitMode === "contain");
 
@@ -1036,12 +1491,18 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           b.classList.toggle("active", b.dataset.alignH === state.textAlign);
         });
 
-        const vActive = state.yPct <= 22 ? "top" : state.yPct >= 78 ? "bottom" : "middle";
+        const vActive = state.yPct <= 24 ? "top" : state.yPct >= 74 ? "bottom" : "middle";
         document.querySelectorAll("[data-align-v]").forEach((b) => {
           b.classList.toggle("active", b.dataset.alignV === vActive);
         });
 
-        document.getElementById("text-input").value = state.text;
+        document.getElementById("badge-input").value = state.badge || "";
+        document.getElementById("text-input").value = state.text || "";
+        document.getElementById("subtext-input").value = state.subtext || "";
+
+        document.getElementById("bg-dim").value = String(state.bgDim);
+        document.getElementById("val-dim").textContent = `${state.bgDim}%`;
+
         document.getElementById("pos-x").value = String(state.xPct);
         document.getElementById("pos-y").value = String(state.yPct);
         document.getElementById("val-x").textContent = `${state.xPct}%`;
@@ -1053,10 +1514,11 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         document.getElementById("val-stroke").textContent = `${state.strokeWidth}px`;
         document.getElementById("text-color").value = state.color;
 
-        const boxBtn = document.getElementById("btn-toggle-box");
-        boxBtn.textContent = `배경박스: ${state.bgBox ? "ON" : "OFF"}`;
-        boxBtn.classList.toggle("active", state.bgBox);
-        document.getElementById("tool-box").classList.toggle("active", state.bgBox);
+        const glowBtn = document.getElementById("btn-toggle-glow");
+        glowBtn.textContent = `네온글로우: ${state.glow ? "ON" : "OFF"}`;
+        glowBtn.classList.toggle("active", state.glow);
+        document.getElementById("tool-glow").classList.toggle("active", state.glow);
+        document.getElementById("tool-box").classList.toggle("active", state.boxStyle !== "none");
         document.getElementById("tool-guides").classList.toggle("active", state.showGuides);
 
         const dim = RATIOS[state.ratio];
@@ -1069,12 +1531,17 @@ Canvas 기반 실시간 이미지 합성기</textarea>
 
         canvas.style.transform = `scale(${state.zoomPct / 100})`;
 
-        const firstLine = (state.text.split("\n")[0] || "빈 문구").slice(0, 18);
+        const firstLine = ((state.text || state.badge || "빈 레이어").split("\n")[0]).slice(0, 18);
         document.getElementById("layer-text-label").textContent = `T · ${firstLine}`;
-        const artNames = { "cyber-grid": "개발로그", "dungeon-core": "게임코어", "neon-card": "카드뉴스" };
+        const artNames = {
+          "cyber-grid": "사이버그리드",
+          "dungeon-core": "아스트롤라베",
+          "neon-card": "글래스스테이지",
+          "holo-poster": "홀로포스터"
+        };
         document.getElementById("layer-bg-label").textContent = state.uploadedImage
           ? `이미지 (${state.uploadedName})`
-          : `기본 아트 (${artNames[state.artId] || state.artId})`;
+          : `스테이지 (${artNames[state.artId] || state.artId})`;
 
         document.getElementById("eye-text-layer").classList.toggle("off", !state.showTextLayer);
         document.getElementById("eye-bg-layer").classList.toggle("off", !state.showBgLayer);
@@ -1085,7 +1552,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         const allowedMimes = ["image/png", "image/jpeg"];
         if (!allowedMimes.includes(file.type)) {
           setStatus(
-            `거부됨: 지원하지 않는 형식(${file.type || "알 수 없음"})입니다. PNG 또는 JPEG만 허용되며 기존 작업이 유지됩니다.`,
+            `거부됨: 지원하지 않는 형식(${file.type || "알 수 없음"})입니다. PNG 또는 JPEG만 허용됩니다.`,
             "err"
           );
           return;
@@ -1098,7 +1565,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 
           if (!isPng && !isJpeg) {
-            setStatus("거부됨: 파일 헤더가 PNG/JPEG 규격과 다릅니다. 기존 작업 내용이 유지됩니다.", "err");
+            setStatus("거부됨: 파일 헤더가 PNG/JPEG 규격과 다릅니다. 기존 작업이 유지됩니다.", "err");
             return;
           }
 
@@ -1110,13 +1577,14 @@ Canvas 기반 실시간 이미지 합성기</textarea>
             state.uploadedImage = img;
             state.uploadedName = file.name.slice(0, 16);
             state.showBgLayer = true;
+            if (state.bgDim < 25) state.bgDim = 25;
             syncControls();
             renderCanvas(false);
             setStatus(`레이어 로드 완료: ${isPng ? "PNG" : "JPEG"} (${img.naturalWidth}×${img.naturalHeight}px)`, "ok");
           };
           img.onerror = function () {
             URL.revokeObjectURL(url);
-            setStatus("거부됨: 손상된 이미지 파일입니다. 기존 작업 내용이 유지됩니다.", "err");
+            setStatus("거부됨: 손상된 이미지 파일입니다.", "err");
           };
           img.src = url;
         };
@@ -1152,11 +1620,14 @@ Canvas 기반 실시간 이미지 합성기</textarea>
       function loadTemplates() {
         try {
           const raw = localStorage.getItem(TPL_STORAGE_KEY);
-          if (!raw) return [];
+          if (!raw) {
+            localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(DEFAULT_STARTER_TEMPLATES));
+            return DEFAULT_STARTER_TEMPLATES.slice();
+          }
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed.filter(isValidTemplateItem) : [];
         } catch (_e) {
-          return [];
+          return DEFAULT_STARTER_TEMPLATES.slice();
         }
       }
 
@@ -1196,18 +1667,18 @@ Canvas 기반 실시간 이미지 합성기</textarea>
 
       function importJsonString(raw) {
         if (!raw || raw.trim() === "") {
-          setStatus("JSON 복원 실패: 데이터가 비어 있습니다. 기존 템플릿이 유지됩니다.", "err");
+          setStatus("JSON 복원 실패: 데이터가 비어 있습니다.", "err");
           return;
         }
         let parsed;
         try {
           parsed = JSON.parse(raw);
         } catch (_e) {
-          setStatus("JSON 구문 오류: 올바른 JSON 형식이 아닙니다. 저장 전 거부되었으며 기존 템플릿이 유지됩니다.", "err");
+          setStatus("JSON 구문 오류: 올바른 JSON 형식이 아닙니다. 기존 템플릿이 유지됩니다.", "err");
           return;
         }
         if (!Array.isArray(parsed) || parsed.length === 0) {
-          setStatus("JSON 구조 오류: 템플릿 배열([...]) 형식이어야 합니다. 기존 템플릿이 유지됩니다.", "err");
+          setStatus("JSON 구조 오류: 템플릿 배열([...]) 형식이어야 합니다.", "err");
           return;
         }
         for (let i = 0; i < parsed.length; i++) {
@@ -1221,20 +1692,26 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           name: item.name,
           ratio: item.ratio,
           artId: item.artId || "cyber-grid",
+          badge: typeof item.badge === "string" ? item.badge : "",
           text: item.text,
+          subtext: typeof item.subtext === "string" ? item.subtext : "",
           xPct: item.xPct,
           yPct: item.yPct,
           textAlign: ["left", "center", "right"].includes(item.textAlign) ? item.textAlign : "center",
           fontSize: item.fontSize,
           color: item.color,
-          strokeWidth: typeof item.strokeWidth === "number" ? item.strokeWidth : 6,
-          bgBox: typeof item.bgBox === "boolean" ? item.bgBox : true
+          accentColor: /^#[0-9a-fA-F]{6}$/.test(item.accentColor || "") ? item.accentColor : "#00f5d4",
+          strokeWidth: typeof item.strokeWidth === "number" ? item.strokeWidth : 4,
+          boxStyle: ["glass", "hud", "accent", "none"].includes(item.boxStyle) ? item.boxStyle : "glass",
+          glow: typeof item.glow === "boolean" ? item.glow : true,
+          bgDim: typeof item.bgDim === "number" ? item.bgDim : 15
         }));
         saveTemplates();
         renderTemplateList();
         setStatus(`JSON 복원 완료: ${templates.length}개의 템플릿이 복원되었습니다.`, "ok");
       }
 
+      // 이벤트 연결
       document.getElementById("ratio-group").addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-ratio]");
         if (!btn) return;
@@ -1270,6 +1747,12 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         renderCanvas(false);
       });
 
+      document.getElementById("bg-dim").addEventListener("input", (e) => {
+        state.bgDim = Number(e.target.value);
+        syncControls();
+        renderCanvas(false);
+      });
+
       document.querySelectorAll("[data-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const p = PRESETS[btn.dataset.preset];
@@ -1280,8 +1763,13 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           Object.assign(state, p);
           syncControls();
           renderCanvas(false);
-          setStatus(`프리셋 [${btn.textContent}] 적용됨`, "ok");
+          setStatus(`실전 프리셋 [${btn.textContent}] 적용됨`, "ok");
         });
+      });
+
+      document.getElementById("badge-input").addEventListener("input", (e) => {
+        state.badge = e.target.value;
+        renderCanvas(false);
       });
 
       document.getElementById("text-input").addEventListener("input", (e) => {
@@ -1290,11 +1778,24 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         renderCanvas(false);
       });
 
+      document.getElementById("subtext-input").addEventListener("input", (e) => {
+        state.subtext = e.target.value;
+        renderCanvas(false);
+      });
+
+      document.getElementById("box-style-group").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-box]");
+        if (!btn) return;
+        state.boxStyle = btn.dataset.box;
+        syncControls();
+        renderCanvas(false);
+      });
+
       document.querySelectorAll("[data-align-h]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const h = btn.dataset.alignH;
           state.textAlign = h;
-          state.xPct = h === "left" ? 10 : h === "right" ? 90 : 50;
+          state.xPct = h === "left" ? 11 : h === "right" ? 89 : 50;
           syncControls();
           renderCanvas(false);
         });
@@ -1303,7 +1804,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
       document.querySelectorAll("[data-align-v]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const v = btn.dataset.alignV;
-          state.yPct = v === "top" ? 14 : v === "bottom" ? 84 : 50;
+          state.yPct = v === "top" ? 18 : v === "bottom" ? 78 : 52;
           syncControls();
           renderCanvas(false);
         });
@@ -1335,24 +1836,33 @@ Canvas 기반 실시간 이미지 합성기</textarea>
 
       document.getElementById("text-color").addEventListener("input", (e) => {
         state.color = e.target.value;
+        if (state.color !== "#f8fafc") state.accentColor = state.color;
         renderCanvas(false);
       });
 
       document.querySelectorAll(".swatch").forEach((sw) => {
         sw.addEventListener("click", () => {
           state.color = sw.dataset.color;
+          state.accentColor = state.color === "#f8fafc" ? "#00f5d4" : state.color;
           document.getElementById("text-color").value = state.color;
           renderCanvas(false);
         });
       });
 
-      function toggleBgBox() {
-        state.bgBox = !state.bgBox;
+      function toggleGlow() {
+        state.glow = !state.glow;
         syncControls();
         renderCanvas(false);
       }
-      document.getElementById("btn-toggle-box").addEventListener("click", toggleBgBox);
-      document.getElementById("tool-box").addEventListener("click", toggleBgBox);
+      document.getElementById("btn-toggle-glow").addEventListener("click", toggleGlow);
+      document.getElementById("tool-glow").addEventListener("click", toggleGlow);
+
+      document.getElementById("tool-box").addEventListener("click", () => {
+        const order = ["glass", "hud", "accent", "none"];
+        state.boxStyle = order[(order.indexOf(state.boxStyle) + 1) % order.length];
+        syncControls();
+        renderCanvas(false);
+      });
 
       function toggleGuides() {
         state.showGuides = !state.showGuides;
@@ -1376,7 +1886,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
       document.getElementById("tool-center").addEventListener("click", () => {
         state.textAlign = "center";
         state.xPct = 50;
-        state.yPct = 50;
+        state.yPct = 52;
         syncControls();
         renderCanvas(false);
       });
@@ -1406,13 +1916,14 @@ Canvas 기반 실시간 이미지 합성기</textarea>
         renderCanvas(false);
       });
 
+      // 캔버스 직접 드래그 배치
       function moveFromPointer(e) {
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const rx = ((e.clientX - rect.left) / rect.width) * 100;
         const ry = ((e.clientY - rect.top) / rect.height) * 100;
-        state.xPct = Math.round(Math.max(5, Math.min(95, rx)));
-        state.yPct = Math.round(Math.max(8, Math.min(92, ry)));
+        state.xPct = Math.round(Math.max(6, Math.min(94, rx)));
+        state.yPct = Math.round(Math.max(10, Math.min(90, ry)));
         syncControls();
         renderCanvas(false);
       }
@@ -1440,6 +1951,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
       canvas.addEventListener("pointerup", endDrag);
       canvas.addEventListener("pointercancel", endDrag);
 
+      // 이미지 내보내기
       function exportImage(fmt) {
         renderCanvas(true);
         const mime = fmt === "jpeg" ? "image/jpeg" : "image/png";
@@ -1456,6 +1968,7 @@ Canvas 기반 실시간 이미지 합성기</textarea>
       document.getElementById("menu-export-png").addEventListener("click", () => exportImage("png"));
       document.getElementById("btn-download-jpg").addEventListener("click", () => exportImage("jpeg"));
 
+      // 템플릿 CRUD
       document.getElementById("btn-create-tpl").addEventListener("click", () => {
         const input = document.getElementById("tpl-name-input");
         const name = input.value.trim();
@@ -1468,14 +1981,19 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           name,
           ratio: state.ratio,
           artId: state.artId,
+          badge: state.badge,
           text: state.text,
+          subtext: state.subtext,
           xPct: state.xPct,
           yPct: state.yPct,
           textAlign: state.textAlign,
           fontSize: state.fontSize,
           color: state.color,
+          accentColor: state.accentColor,
           strokeWidth: state.strokeWidth,
-          bgBox: state.bgBox
+          boxStyle: state.boxStyle,
+          glow: state.glow,
+          bgDim: state.bgDim
         });
         saveTemplates();
         renderTemplateList();
@@ -1498,14 +2016,19 @@ Canvas 기반 실시간 이미지 합성기</textarea>
           state.showTextLayer = true;
           state.ratio = target.ratio;
           state.artId = target.artId || "cyber-grid";
+          state.badge = target.badge || "";
           state.text = target.text;
+          state.subtext = target.subtext || "";
           state.xPct = target.xPct;
           state.yPct = target.yPct;
           state.textAlign = target.textAlign || "center";
           state.fontSize = target.fontSize;
           state.color = target.color;
-          state.strokeWidth = typeof target.strokeWidth === "number" ? target.strokeWidth : 6;
-          state.bgBox = typeof target.bgBox === "boolean" ? target.bgBox : true;
+          state.accentColor = target.accentColor || "#00f5d4";
+          state.strokeWidth = typeof target.strokeWidth === "number" ? target.strokeWidth : 4;
+          state.boxStyle = target.boxStyle || "glass";
+          state.glow = typeof target.glow === "boolean" ? target.glow : true;
+          state.bgDim = typeof target.bgDim === "number" ? target.bgDim : 15;
           syncControls();
           renderCanvas(false);
           setStatus(`템플릿 [${target.name}] 불러오기 완료`, "ok");
@@ -1515,14 +2038,19 @@ Canvas 기반 실시간 이미지 합성기</textarea>
             name: newName || target.name,
             ratio: state.ratio,
             artId: state.artId,
+            badge: state.badge,
             text: state.text,
+            subtext: state.subtext,
             xPct: state.xPct,
             yPct: state.yPct,
             textAlign: state.textAlign,
             fontSize: state.fontSize,
             color: state.color,
+            accentColor: state.accentColor,
             strokeWidth: state.strokeWidth,
-            bgBox: state.bgBox
+            boxStyle: state.boxStyle,
+            glow: state.glow,
+            bgDim: state.bgDim
           });
           document.getElementById("tpl-name-input").value = "";
           saveTemplates();
