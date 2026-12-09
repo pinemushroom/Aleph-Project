@@ -7,18 +7,22 @@
   <link rel="icon" href="data:," />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #334155;
-      --border: #cbd5e1;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #eff6ff;
-      --private-bg: #fef2f2;
-      --private-text: #991b1b;
-      --private-border: #fecaca;
-      --focus-ring: #f59e0b;
+      --bg: #0b1120;
+      --bg-glow: rgba(56, 189, 248, 0.12);
+      --surface: #131c31;
+      --surface-light: #1b2640;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --private-bg: #3b0d14;
+      --private-text: #fecaca;
+      --private-border: #991b1b;
+      --focus-ring: #fbbf24;
     }
 
     * {
@@ -30,6 +34,9 @@
       padding: 0;
       width: 100%;
       background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.12), transparent 40%);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
       line-height: 1.45;
@@ -47,21 +54,25 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
       margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     h1 {
-      margin: 0 0 4px 0;
-      font-size: 22px;
+      margin: 0 0 3px 0;
+      font-size: 21px;
       line-height: 1.25;
       color: var(--text-main);
+      letter-spacing: -0.01em;
     }
 
     .purpose {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-sub);
     }
 
@@ -74,13 +85,56 @@
     }
 
     .music-badge {
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--surface-light);
+      color: #e0f2fe;
+      border: 1px solid #0369a1;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: eqPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; height: 10px; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; height: 6px; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.15s; height: 12px; }
+
+    @keyframes eqPulse {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    .motion-btn {
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 600;
       padding: 6px 11px;
       border-radius: 999px;
-      background-color: var(--accent-soft);
-      color: var(--accent-hover);
-      border: 1px solid #bfdbfe;
+      background: var(--surface-light);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .motion-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
     }
 
     .game-launch-btn {
@@ -88,32 +142,39 @@
       align-items: center;
       gap: 6px;
       font-size: 13px;
-      font-weight: 700;
-      padding: 6px 14px;
+      font-weight: 800;
+      padding: 7px 15px;
       border-radius: 999px;
-      background-color: var(--accent);
-      color: #ffffff;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #082f49;
       text-decoration: none;
-      transition: background-color 0.15s ease;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .game-launch-btn:hover {
-      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
     }
 
     .scope-panel {
       display: grid;
       grid-template-columns: 2.2fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .scope-box {
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 9px;
+      padding: 8px 13px;
       font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .scope-box strong {
+      color: var(--text-main);
     }
 
     .scope-box.private {
@@ -125,12 +186,29 @@
     .scope-title {
       font-weight: 700;
       margin-right: 6px;
+      color: var(--accent);
+    }
+
+    .scope-box.private .scope-title {
+      color: #fca5a5;
     }
 
     .section-title {
       margin: 0 0 8px 0;
-      font-size: 17px;
+      font-size: 16.5px;
       color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--accent);
     }
 
     .grid {
@@ -141,19 +219,46 @@
     }
 
     .card {
-      background-color: var(--surface);
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 14px;
+      border-radius: 12px;
+      padding: 13px 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.13), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #475569;
+    }
+
+    .card.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4), 0 10px 24px rgba(0, 0, 0, 0.3);
     }
 
     .card h3 {
       margin: 0 0 8px 0;
       font-size: 15px;
-      color: var(--accent-hover);
+      color: #7dd3fc;
     }
 
     .sar-list {
@@ -169,53 +274,69 @@
     }
 
     .sar-label {
+      display: inline-block;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--text-sub);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-light);
+      color: var(--amber);
+      margin-right: 4px;
     }
 
     .evidence-btn {
+      position: relative;
+      z-index: 1;
       width: 100%;
       padding: 8px 10px;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: #ffffff;
-      background-color: var(--accent);
-      border: none;
-      border-radius: 6px;
+      background-color: #1d4ed8;
+      border: 1px solid #3b82f6;
+      border-radius: 7px;
       cursor: pointer;
       transition: background-color 0.15s ease;
     }
 
     .evidence-btn:hover {
-      background-color: var(--accent-hover);
+      background-color: #1e40af;
     }
 
     .evidence-btn[aria-expanded="true"] {
-      background-color: #0f172a;
+      background-color: #0369a1;
+      border-color: var(--accent);
     }
 
     .evidence-btn:focus-visible,
+    .motion-btn:focus-visible,
     a:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
 
     .evidence-box {
-      background-color: var(--surface);
-      border: 2px solid var(--accent);
-      border-radius: 10px;
+      background: linear-gradient(180deg, var(--surface), #10182b);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
       padding: 12px 16px;
       margin-bottom: 10px;
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: 1.55fr 1fr;
       gap: 16px;
       align-items: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .evidence-box.updating {
+      opacity: 0.65;
+      transform: translateY(2px);
     }
 
     .evidence-box h2 {
       margin: 0 0 4px 0;
       font-size: 15.5px;
-      color: var(--text-main);
+      color: #7dd3fc;
     }
 
     .evidence-desc {
@@ -227,15 +348,14 @@
     .evidence-metrics {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 10px;
     }
 
     .metric-card {
-      background-color: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-      border-radius: 6px;
-      padding: 7px 10px;
-      text-align: center;
+      background-color: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
     }
 
     .metric-label {
@@ -246,9 +366,25 @@
 
     .metric-value {
       display: block;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--accent-hover);
+      color: var(--text-main);
+      margin: 2px 0 5px 0;
+    }
+
+    .metric-bar {
+      width: 100%;
+      height: 5px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
     }
 
     footer {
@@ -264,21 +400,27 @@
     }
 
     footer a {
-      color: var(--accent-hover);
+      color: #7dd3fc;
       font-weight: 600;
       text-decoration: underline;
     }
 
+    .reduce-motion *,
+    .reduce-motion *::before {
+      animation: none !important;
+      transition: none !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      * {
-        transition: none !important;
+      *, *::before {
         animation: none !important;
+        transition: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="page-root">
     <header>
       <div>
         <h1>관심과 경험으로 기록하는 자기소개</h1>
@@ -287,8 +429,14 @@
         </p>
       </div>
       <div class="header-actions">
-        <span class="music-badge" aria-label="요즘 듣는 노래">요즘 듣는 노래: melatonin 88mg</span>
-        <a href="./game.html" class="game-launch-btn">미니 게임 플레이 ▶</a>
+        <span class="music-badge" aria-label="요즘 듣는 노래">
+          <span class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          요즘 듣는 노래: melatonin 88mg
+        </span>
+        <button type="button" class="motion-btn" id="btn-toggle-motion">효과 줄이기: OFF</button>
+        <a href="./game.html" class="game-launch-btn">MINI SPIRE 플레이 ▶</a>
       </div>
     </header>
 
@@ -307,13 +455,13 @@
     <main>
       <h2 class="section-title">나의 장점과 실제 경험 (상황 · 행동 · 결과)</h2>
       <section class="grid" aria-label="장점 및 경험 카드">
-        <article class="card">
+        <article class="card is-selected" data-card-index="0">
           <div>
             <h3>1. 선택하지 않았더라도 끝까지 책임지는 실행력</h3>
             <ul class="sar-list">
-              <li><span class="sar-label">[상황]</span> 소프트웨어 동아리의 담당 교사와 차기 부장 후보가 모두 없어 동아리가 사라질 위기에 놓임</li>
-              <li><span class="sar-label">[행동]</span> 자발적으로 부장을 맡아 운영 구조를 개편하고 파이썬 실습 중심 교육 과정을 직접 운영함</li>
-              <li><span class="sar-label">[결과]</span> 부원들의 긍정적인 평가 속에 1년 활동을 완주하고 다음 기수 후배에게 안정적으로 인계함</li>
+              <li><span class="sar-label">상황</span> 소프트웨어 동아리의 담당 교사와 차기 부장 후보가 모두 없어 동아리가 사라질 위기에 놓임</li>
+              <li><span class="sar-label">행동</span> 자발적으로 부장을 맡아 운영 구조를 개편하고 파이썬 실습 중심 교육 과정을 직접 운영함</li>
+              <li><span class="sar-label">결과</span> 부원들의 긍정적인 평가 속에 1년 활동을 완주하고 다음 기수 후배에게 안정적으로 인계함</li>
             </ul>
           </div>
           <button
@@ -325,20 +473,22 @@
             data-detail="담당 교사·후보 공석으로 해체 직전이던 동아리를 맡아 기존 이론 위주 운영을 파이썬 실습 커리큘럼으로 전환했습니다. 한 해 정기 활동을 결손 없이 마치고 차기 부장 선출 및 운영 인수인계까지 완료했습니다."
             data-m1-label="개편 전 상태"
             data-m1-value="후보 공석 · 해체 위기"
+            data-m1-pct="25"
             data-m2-label="개편 후 결과"
             data-m2-value="파이썬 교육 · 차기 인계 완료"
+            data-m2-pct="100"
           >
             근거 1 보기 (현재 선택됨)
           </button>
         </article>
 
-        <article class="card">
+        <article class="card" data-card-index="1">
           <div>
             <h3>2. 빠르게 변하는 현장에서 소통으로 결과를 바꾸는 대응력</h3>
             <ul class="sar-list">
-              <li><span class="sar-label">[상황]</span> 두 차례 진행된 근접전투(CQB) 중대 평가에서 1차 시도는 무난했으나 돌입·경계 개선점이 보임</li>
-              <li><span class="sar-label">[행동]</span> 2차 시도에서 개인 감점을 감수하고 사소한 상황 변화까지 실시간으로 공유해 경계 공백을 줄임</li>
-              <li><span class="sar-label">[결과]</span> 1차 대비 중대 점수가 크게 상승했고 소속 사단 일반 보병 부대 중 1위(기동대대 제외 최고) 달성</li>
+              <li><span class="sar-label">상황</span> 두 차례 진행된 근접전투(CQB) 중대 평가에서 1차 시도는 무난했으나 돌입·경계 개선점이 보임</li>
+              <li><span class="sar-label">행동</span> 2차 시도에서 개인 감점을 감수하고 사소한 상황 변화까지 실시간으로 공유해 경계 공백을 줄임</li>
+              <li><span class="sar-label">결과</span> 1차 대비 중대 점수가 크게 상승했고 소속 사단 일반 보병 부대 중 1위(기동대대 제외 최고) 달성</li>
             </ul>
           </div>
           <button
@@ -350,20 +500,22 @@
             data-detail="1차 평가 이후 돌입 시점의 시야 공백 원인을 분석해 2차 평가에서는 개인 점수보다 실시간 위치·위협 전파를 최우선으로 실행했습니다. 그 결과 중대 총점이 대폭 상승하며 소속 사단 일반 보병 부대 1위 성과를 기록했습니다."
             data-m1-label="1차 → 2차 핵심 변화"
             data-m1-value="실시간 상황 공유 전환"
+            data-m1-pct="65"
             data-m2-label="최종 평가 순위"
             data-m2-value="일반 보병 부대 1위"
+            data-m2-pct="100"
           >
             근거 2 보기
           </button>
         </article>
 
-        <article class="card">
+        <article class="card" data-card-index="2">
           <div>
             <h3>3. 핵심 원리를 바닥부터 직접 구현·검증하는 탐구력</h3>
             <ul class="sar-list">
-              <li><span class="sar-label">[상황]</span> C++ 알고리즘과 Linux 웹 보안 학습 시 편의 도구만 쓰면 내부 원리와 오류 지점 파악이 어려웠음</li>
-              <li><span class="sar-label">[행동]</span> 정렬·이진 탐색 등 핵심 로직 10종을 표준 함수 없이 직접 짜고, Linux 보안 정책을 구축해 검증함</li>
-              <li><span class="sar-label">[결과]</span> 알고리즘 테스트 케이스 100% 통과 및 서버 차단 원인을 계층별로 분리해 복구하는 기준 확립</li>
+              <li><span class="sar-label">상황</span> C++ 알고리즘과 Linux 웹 보안 학습 시 편의 도구만 쓰면 내부 원리와 오류 지점 파악이 어려웠음</li>
+              <li><span class="sar-label">행동</span> 정렬·이진 탐색 등 핵심 로직 10종을 표준 함수 없이 직접 짜고, Linux 보안 정책을 구축해 검증함</li>
+              <li><span class="sar-label">결과</span> 알고리즘 테스트 케이스 100% 통과 및 서버 차단 원인을 계층별로 분리해 복구하는 기준 확립</li>
             </ul>
           </div>
           <button
@@ -375,8 +527,10 @@
             data-detail="표준 라이브러리 정렬 함수 대신 병합 정렬·이진 탐색·스택·큐 등 10종 이상의 자료구조와 알고리즘을 C++로 직접 구현해 검증했습니다. 또한 Linux 가상화 환경에서 방화벽·웹 보안 규칙 충돌을 단계별로 점검해 정상 응답(200 OK) 복구를 확인했습니다."
             data-m1-label="C++ 직접 구현 검증"
             data-m1-value="10종 이상 · 테스트 100%"
+            data-m1-pct="100"
             data-m2-label="Linux 보안 실습"
             data-m2-value="차단 원인 분석 · 200 OK 복구"
+            data-m2-pct="100"
           >
             근거 3 보기
           </button>
@@ -394,10 +548,12 @@
           <div class="metric-card">
             <span id="m1-label" class="metric-label">개편 전 상태</span>
             <span id="m1-value" class="metric-value">후보 공석 · 해체 위기</span>
+            <div class="metric-bar"><div id="m1-fill" class="metric-fill" style="width: 25%"></div></div>
           </div>
           <div class="metric-card">
             <span id="m2-label" class="metric-label">개편 후 결과</span>
             <span id="m2-value" class="metric-value">파이썬 교육 · 차기 인계 완료</span>
+            <div class="metric-bar"><div id="m2-fill" class="metric-fill" style="width: 100%"></div></div>
           </div>
         </div>
       </section>
@@ -414,30 +570,74 @@
   </div>
 
   <script>
-    const buttons = document.querySelectorAll(".evidence-btn");
-    const titleEl = document.getElementById("evidence-title");
-    const detailEl = document.getElementById("evidence-detail");
-    const m1LabelEl = document.getElementById("m1-label");
-    const m1ValueEl = document.getElementById("m1-value");
-    const m2LabelEl = document.getElementById("m2-label");
-    const m2ValueEl = document.getElementById("m2-value");
+    (function () {
+      const pageRoot = document.getElementById("page-root");
+      const cards = document.querySelectorAll(".card");
+      const buttons = document.querySelectorAll(".evidence-btn");
+      const panel = document.getElementById("evidence-panel");
+      const titleEl = document.getElementById("evidence-title");
+      const detailEl = document.getElementById("evidence-detail");
+      const m1LabelEl = document.getElementById("m1-label");
+      const m1ValueEl = document.getElementById("m1-value");
+      const m1FillEl = document.getElementById("m1-fill");
+      const m2LabelEl = document.getElementById("m2-label");
+      const m2ValueEl = document.getElementById("m2-value");
+      const m2FillEl = document.getElementById("m2-fill");
+      const motionBtn = document.getElementById("btn-toggle-motion");
 
-    buttons.forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        buttons.forEach((b, i) => {
-          b.setAttribute("aria-expanded", "false");
-          b.textContent = `근거 ${i + 1} 보기`;
-        });
-        btn.setAttribute("aria-expanded", "true");
-        btn.textContent = `근거 ${idx + 1} 보기 (현재 선택됨)`;
-        titleEl.textContent = btn.dataset.title;
-        detailEl.textContent = btn.dataset.detail;
-        m1LabelEl.textContent = btn.dataset.m1Label;
-        m1ValueEl.textContent = btn.dataset.m1Value;
-        m2LabelEl.textContent = btn.dataset.m2Label;
-        m2ValueEl.textContent = btn.dataset.m2Value;
+      let reduceMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function syncMotionUI() {
+        pageRoot.classList.toggle("reduce-motion", reduceMotion);
+        motionBtn.textContent = "효과 줄이기: " + (reduceMotion ? "ON" : "OFF");
+      }
+
+      syncMotionUI();
+
+      motionBtn.addEventListener("click", () => {
+        reduceMotion = !reduceMotion;
+        syncMotionUI();
       });
-    });
+
+      cards.forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          if (reduceMotion) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", e.clientX - rect.left + "px");
+          card.style.setProperty("--my", e.clientY - rect.top + "px");
+        });
+      });
+
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b, i) => {
+            b.setAttribute("aria-expanded", "false");
+            b.textContent = "근거 " + (i + 1) + " 보기";
+          });
+          cards.forEach((c) => c.classList.remove("is-selected"));
+
+          btn.setAttribute("aria-expanded", "true");
+          btn.textContent = "근거 " + (idx + 1) + " 보기 (현재 선택됨)";
+          cards[idx].classList.add("is-selected");
+
+          if (!reduceMotion) {
+            panel.classList.add("updating");
+            setTimeout(() => panel.classList.remove("updating"), 160);
+          }
+
+          titleEl.textContent = btn.dataset.title;
+          detailEl.textContent = btn.dataset.detail;
+          m1LabelEl.textContent = btn.dataset.m1Label;
+          m1ValueEl.textContent = btn.dataset.m1Value;
+          m1FillEl.style.width = (btn.dataset.m1Pct || "50") + "%";
+          m2LabelEl.textContent = btn.dataset.m2Label;
+          m2ValueEl.textContent = btn.dataset.m2Value;
+          m2FillEl.style.width = (btn.dataset.m2Pct || "100") + "%";
+        });
+      });
+    })();
   </script>
 </body>
 </html>
