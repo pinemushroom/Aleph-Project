@@ -139,7 +139,7 @@
     .ps-body {
       flex: 1;
       display: grid;
-      grid-template-columns: 46px minmax(0, 1fr) 375px;
+      grid-template-columns: 46px minmax(0, 1fr) 385px;
       min-height: 0;
     }
 
@@ -371,6 +371,9 @@
       font-weight: 700;
       padding: 5px 6px;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     button.ps-btn:hover, .file-btn:hover {
@@ -418,7 +421,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 44px;
+      min-height: 42px;
     }
 
     input[type="range"] {
@@ -445,26 +448,38 @@
       cursor: pointer;
     }
 
-    /* 레이어 리스트 */
+    /* 멀티 레이어 리스트 */
     .layer-stack {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      max-height: 175px;
+      overflow-y: auto;
     }
 
     .layer-row {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: #080e24;
       border: 1px solid var(--border);
       border-radius: 5px;
-      padding: 5px 7px;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .layer-row:hover {
+      border-color: #3b56a6;
     }
 
     .layer-row.selected {
       border-color: var(--cyan);
-      background: rgba(0, 245, 212, 0.1);
+      background: rgba(0, 245, 212, 0.12);
+    }
+
+    .layer-row.bg-locked {
+      cursor: default;
+      opacity: 0.92;
     }
 
     .eye-btn {
@@ -472,19 +487,20 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       color: var(--cyan);
-      padding: 2px 5px;
-      font-size: 11px;
+      padding: 2px 4px;
+      font-size: 10.5px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .eye-btn.off {
       color: var(--muted);
-      opacity: 0.5;
+      opacity: 0.45;
     }
 
     .layer-thumb {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 4px;
       background: var(--ps-subpanel);
       border: 1px solid var(--border);
@@ -493,8 +509,43 @@
       justify-content: center;
       font-weight: 900;
       color: var(--gold);
-      font-size: 12px;
+      font-size: 10.5px;
       flex-shrink: 0;
+    }
+
+    .layer-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+
+    .layer-actions {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .layer-mini-btn {
+      background: var(--ps-subpanel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text);
+      font-size: 10px;
+      padding: 1px 4px;
+      cursor: pointer;
+    }
+
+    .layer-mini-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .layer-mini-btn.del:hover {
+      border-color: var(--magenta);
+      color: #fbcfe8;
     }
 
     /* 템플릿 목록 */
@@ -502,7 +553,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 125px;
+      max-height: 115px;
       overflow-y: auto;
     }
 
@@ -543,7 +594,7 @@
         </div>
       </div>
       <div class="status-toast" id="status-banner" role="status" aria-live="polite">
-        STUDIO READY · 실전 프리셋 및 고해상도 캔버스 엔진 활성화됨
+        STUDIO READY · 멀티 레이어 합성 및 캔버스 직접 선택 활성화됨
       </div>
     </header>
 
@@ -573,12 +624,12 @@
 
     <div class="ps-body">
       <aside class="ps-tooldock" aria-label="포토샵 도구 모음">
-        <button type="button" class="tool-icon-btn active" id="tool-move" title="이동 도구 (V) - 캔버스 직접 드래그">✥</button>
-        <button type="button" class="tool-icon-btn" id="tool-type" title="문자 도구 (T) - 대제목 편집기 포커스">T</button>
-        <button type="button" class="tool-icon-btn" id="tool-center" title="정중앙 스냅 정렬">⌖</button>
+        <button type="button" class="tool-icon-btn active" id="tool-move" title="이동 도구 (V) - 캔버스 레이어 클릭 선택 및 드래그">✥</button>
+        <button type="button" class="tool-icon-btn" id="tool-type" title="문자 도구 (T) - 선택 레이어 편집기 포커스">T</button>
+        <button type="button" class="tool-icon-btn" id="tool-center" title="선택 레이어 정중앙 정렬">⌖</button>
         <div class="tool-divider"></div>
-        <button type="button" class="tool-icon-btn active" id="tool-box" title="카드 프레임 순환 전환">▣</button>
-        <button type="button" class="tool-icon-btn active" id="tool-glow" title="네온 글로우 효과 토글">✦</button>
+        <button type="button" class="tool-icon-btn active" id="tool-box" title="선택 레이어 프레임 순환 전환">▣</button>
+        <button type="button" class="tool-icon-btn active" id="tool-glow" title="선택 레이어 네온 글로우 토글">✦</button>
         <button type="button" class="tool-icon-btn" id="tool-guides" title="안전 여백 가이드선 표시/숨김">⊞</button>
         <div class="tool-divider"></div>
         <button type="button" class="tool-icon-btn" id="tool-zoom-in" title="캔버스 확대 (+)">+</button>
@@ -589,7 +640,7 @@
       <main class="ps-viewport">
         <div class="doc-tab-bar">
           <div class="doc-tab" id="doc-tab-title">card-project.psd @ 100% (1:1, RGB/8)</div>
-          <span style="font-size: 11px; color: var(--muted);">💡 캔버스 위 카드를 마우스로 드래그해 자유 배치</span>
+          <span style="font-size: 11px; color: var(--muted);">💡 캔버스에서 원하는 레이어를 직접 클릭·드래그해 배치</span>
         </div>
 
         <div class="ruler-grid">
@@ -607,48 +658,41 @@
 
         <footer class="ps-statusbar">
           <span id="status-dim">문서: 1080 × 1080 px | 72 ppi | RGB/8</span>
-          <span id="status-zoom">배율: 100% · 좌표: (50%, 52%)</span>
+          <span id="status-zoom">선택 레이어 좌표: (50%, 52%) · 배율: 100%</span>
           <span style="color: var(--emerald);">EXIF 위치 메타데이터: 0건</span>
         </footer>
       </main>
 
       <aside class="ps-rightdock" aria-label="속성 및 레이어 패널">
+        <!-- 1. LAYERS (최상단 배치로 다중 레이어 제어 직관성 극대화) -->
         <section class="dock-section">
           <div class="dock-header">
-            <span>1. IMAGE & STAGE ART</span>
-            <span>PNG · JPEG</span>
+            <span>1. LAYERS (MULTI-STACK)</span>
+            <span id="layer-count-badge">2개 레이어</span>
           </div>
-          <div class="btn-row-2">
+          <div class="btn-row-3">
+            <button type="button" class="ps-btn ps-primary" id="btn-add-text-layer">+ 텍스트/카드</button>
+            <button type="button" class="ps-btn" id="btn-add-sticker-layer">+ 스티커/태그</button>
             <label class="file-btn" tabindex="0">
-              📁 PNG / JPEG 열기
-              <input type="file" id="image-input" accept="image/png,image/jpeg" hidden />
+              + 이미지레이어
+              <input type="file" id="overlay-image-input" accept="image/png,image/jpeg" hidden />
             </label>
-            <div class="btn-row-2">
-              <button type="button" class="ps-btn active" id="btn-fit-cover">Cover</button>
-              <button type="button" class="ps-btn" id="btn-fit-contain">Contain</button>
-            </div>
           </div>
-          <div class="btn-row-4" id="art-group">
-            <button type="button" class="ps-btn active" data-art="cyber-grid">사이버그리드</button>
-            <button type="button" class="ps-btn" data-art="dungeon-core">아스트롤라베</button>
-            <button type="button" class="ps-btn" data-art="neon-card">글래스스테이지</button>
-            <button type="button" class="ps-btn" data-art="holo-poster">홀로포스터</button>
-          </div>
-          <div>
-            <div style="display:flex; justify-content:space-between;"><span>배경 어둡기 (텍스트 대비 보정)</span><span id="val-dim">15%</span></div>
-            <input type="range" id="bg-dim" min="0" max="75" value="15" />
-          </div>
+          <div class="layer-stack" id="layer-stack"></div>
         </section>
 
+        <!-- 2. ACTIVE LAYER PROPERTIES -->
         <section class="dock-section">
           <div class="dock-header">
-            <span>2. TYPOGRAPHY & CARD</span>
-            <span>HIERARCHY</span>
+            <span>2. LAYER PROPERTIES</span>
+            <span id="active-layer-tag">T · 선택됨</span>
           </div>
-          <input type="text" id="badge-input" placeholder="상단 배지 태그 (예: DEVLOG // 01)" value="DEVLOG // 01 · ENGINE UPDATE" maxlength="36" />
-          <textarea id="text-input" placeholder="메인 헤드라인 입력 (Enter 줄바꿈 지원)">픽셀 셰이더 &
-실시간 타격감 엔진</textarea>
-          <textarea id="subtext-input" style="min-height: 38px;" placeholder="서브 설명 문구 (비워두면 자동 숨김)">프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용</textarea>
+
+          <div id="text-props-wrap" style="display:flex; flex-direction:column; gap:5px;">
+            <input type="text" id="badge-input" placeholder="상단 배지 태그 (예: DEVLOG // 01)" maxlength="40" />
+            <textarea id="text-input" placeholder="메인 헤드라인 입력 (Enter 줄바꿈 지원)"></textarea>
+            <textarea id="subtext-input" style="min-height: 36px;" placeholder="서브 설명 문구 (비워두면 자동 숨김)"></textarea>
+          </div>
 
           <div class="btn-row-4" id="box-style-group">
             <button type="button" class="ps-btn active" data-box="glass">글래스카드</button>
@@ -671,21 +715,21 @@
           <div class="btn-row-2">
             <div>
               <div style="display:flex; justify-content:space-between;"><span>X 위치</span><span id="val-x">50%</span></div>
-              <input type="range" id="pos-x" min="6" max="94" value="50" />
+              <input type="range" id="pos-x" min="4" max="96" value="50" />
             </div>
             <div>
               <div style="display:flex; justify-content:space-between;"><span>Y 위치</span><span id="val-y">52%</span></div>
-              <input type="range" id="pos-y" min="10" max="90" value="52" />
+              <input type="range" id="pos-y" min="5" max="95" value="52" />
             </div>
           </div>
 
           <div class="btn-row-2">
             <div>
-              <div style="display:flex; justify-content:space-between;"><span>제목 크기</span><span id="val-size">62px</span></div>
-              <input type="range" id="font-size" min="28" max="108" value="62" />
+              <div style="display:flex; justify-content:space-between;"><span id="label-size">제목 크기</span><span id="val-size">62px</span></div>
+              <input type="range" id="font-size" min="20" max="115" value="62" />
             </div>
             <div>
-              <div style="display:flex; justify-content:space-between;"><span>외곽선</span><span id="val-stroke">4px</span></div>
+              <div style="display:flex; justify-content:space-between;"><span id="label-stroke">외곽선</span><span id="val-stroke">4px</span></div>
               <input type="range" id="stroke-width" min="0" max="14" value="4" />
             </div>
           </div>
@@ -701,36 +745,42 @@
           </div>
         </section>
 
+        <!-- 3. BACKGROUND STAGE -->
         <section class="dock-section">
           <div class="dock-header">
-            <span>3. LAYERS</span>
-            <span>NORMAL · 100%</span>
+            <span>3. BACKGROUND STAGE</span>
+            <span>BASE LAYER</span>
           </div>
-          <div class="layer-stack">
-            <div class="layer-row selected">
-              <button type="button" class="eye-btn" id="eye-text-layer" title="타이포그래피 레이어 표시/숨김">👁️</button>
-              <div class="layer-thumb">T</div>
-              <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                <strong id="layer-text-label">T · 픽셀 셰이더 &</strong>
-              </div>
+          <div class="btn-row-2">
+            <label class="file-btn" tabindex="0">
+              📁 배경 이미지 열기
+              <input type="file" id="image-input" accept="image/png,image/jpeg" hidden />
+            </label>
+            <div class="btn-row-2">
+              <button type="button" class="ps-btn active" id="btn-fit-cover">Cover</button>
+              <button type="button" class="ps-btn" id="btn-fit-contain">Contain</button>
             </div>
-            <div class="layer-row">
-              <button type="button" class="eye-btn" id="eye-bg-layer" title="배경 레이어 표시/숨김">👁️</button>
-              <div class="layer-thumb">BG</div>
-              <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                <span id="layer-bg-label">스테이지 (사이버그리드)</span>
-              </div>
-            </div>
+          </div>
+          <div class="btn-row-4" id="art-group">
+            <button type="button" class="ps-btn active" data-art="cyber-grid">사이버그리드</button>
+            <button type="button" class="ps-btn" data-art="dungeon-core">아스트롤라베</button>
+            <button type="button" class="ps-btn" data-art="neon-card">글래스스테이지</button>
+            <button type="button" class="ps-btn" data-art="holo-poster">홀로포스터</button>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between;"><span>배경 어둡기 (대비 보정)</span><span id="val-dim">15%</span></div>
+            <input type="range" id="bg-dim" min="0" max="75" value="15" />
           </div>
         </section>
 
+        <!-- 4. TEMPLATES & JSON -->
         <section class="dock-section">
           <div class="dock-header">
             <span>4. TEMPLATES & JSON</span>
             <span id="tpl-count">0개</span>
           </div>
           <div style="display: flex; gap: 4px;">
-            <input type="text" id="tpl-name-input" placeholder="새 템플릿 이름..." maxlength="30" />
+            <input type="text" id="tpl-name-input" placeholder="멀티레이어 템플릿 이름..." maxlength="30" />
             <button type="button" class="ps-btn ps-primary" id="btn-create-tpl" style="flex-shrink:0;">+ 생성</button>
           </div>
           <div class="tpl-list" id="template-list"></div>
@@ -751,7 +801,7 @@
 
   <script>
     (function () {
-      const TPL_STORAGE_KEY = "aleph_card_studio_templates_v2";
+      const TPL_STORAGE_KEY = "aleph_card_studio_templates_v3";
 
       const RATIOS = {
         "1:1": { w: 1080, h: 1080, label: "1:1" },
@@ -759,153 +809,202 @@
         "9:16": { w: 1080, h: 1920, label: "9:16" }
       };
 
+      function makeId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function createTextLayer(overrides) {
+        return Object.assign(
+          {
+            id: makeId("lyr"),
+            type: "text",
+            visible: true,
+            badge: "NEW LAYER",
+            text: "새 텍스트 레이어",
+            subtext: "",
+            xPct: 50,
+            yPct: 30,
+            textAlign: "center",
+            fontSize: 48,
+            imgScale: 36,
+            color: "#00f5d4",
+            accentColor: "#00f5d4",
+            strokeWidth: 4,
+            boxStyle: "glass",
+            glow: true
+          },
+          overrides || {}
+        );
+      }
+
       const PRESETS = {
         devlog: {
           artId: "cyber-grid",
-          badge: "DEVLOG // 01 · ENGINE UPDATE",
-          text: "픽셀 셰이더 &\n실시간 타격감 엔진",
-          subtext: "프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용",
-          xPct: 50,
-          yPct: 52,
-          textAlign: "center",
-          fontSize: 62,
-          color: "#f8fafc",
-          accentColor: "#00f5d4",
-          strokeWidth: 4,
-          boxStyle: "glass",
-          glow: true,
-          bgDim: 15
+          bgDim: 15,
+          layers: [
+            createTextLayer({
+              id: "preset_dev_main",
+              badge: "DEVLOG // 01 · ENGINE UPDATE",
+              text: "픽셀 셰이더 &\n실시간 타격감 엔진",
+              subtext: "프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용",
+              xPct: 50,
+              yPct: 52,
+              textAlign: "center",
+              fontSize: 62,
+              color: "#f8fafc",
+              accentColor: "#00f5d4",
+              strokeWidth: 4,
+              boxStyle: "glass",
+              glow: true
+            }),
+            createTextLayer({
+              id: "preset_dev_tag",
+              badge: "BUILD v1.0.4 · VERIFIED",
+              text: "",
+              subtext: "",
+              xPct: 50,
+              yPct: 88,
+              textAlign: "center",
+              fontSize: 34,
+              color: "#00f5d4",
+              accentColor: "#00f5d4",
+              strokeWidth: 0,
+              boxStyle: "none",
+              glow: false
+            })
+          ]
         },
         game: {
           artId: "dungeon-core",
-          badge: "PATCH NOTE v2.4 · SEASON 03",
-          text: "심연의 아스트롤라베\n신규 보스 & 룬 각성",
-          subtext: "하드코어 레이드 개방 · 신규 아티팩트 12종 및 밸런스 전면 개편",
-          xPct: 50,
-          yPct: 76,
-          textAlign: "center",
-          fontSize: 58,
-          color: "#ffd166",
-          accentColor: "#ff2a85",
-          strokeWidth: 5,
-          boxStyle: "hud",
-          glow: true,
-          bgDim: 10
+          bgDim: 10,
+          layers: [
+            createTextLayer({
+              id: "preset_game_top",
+              badge: "SEASON 03 · RAID OPEN",
+              text: "",
+              subtext: "",
+              xPct: 50,
+              yPct: 12,
+              textAlign: "center",
+              fontSize: 38,
+              color: "#ff2a85",
+              accentColor: "#ff2a85",
+              strokeWidth: 0,
+              boxStyle: "none",
+              glow: true
+            }),
+            createTextLayer({
+              id: "preset_game_main",
+              badge: "PATCH NOTE v2.4",
+              text: "심연의 아스트롤라베\n신규 보스 & 룬 각성",
+              subtext: "하드코어 레이드 개방 · 신규 아티팩트 12종 및 밸런스 전면 개편",
+              xPct: 50,
+              yPct: 77,
+              textAlign: "center",
+              fontSize: 56,
+              color: "#ffd166",
+              accentColor: "#ff2a85",
+              strokeWidth: 5,
+              boxStyle: "hud",
+              glow: true
+            })
+          ]
         },
         cardnews: {
           artId: "neon-card",
-          badge: "TECH INSIGHT · 01 / 05",
-          text: "서버 업로드 제로,\n브라우저가 곧 스튜디오",
-          subtext: "EXIF 위치 메타데이터 자동 제거와 Canvas 2D 하드웨어 가속으로 완성하는 안전한 카드뉴스",
-          xPct: 11,
-          yPct: 50,
-          textAlign: "left",
-          fontSize: 54,
-          color: "#f8fafc",
-          accentColor: "#00f5d4",
-          strokeWidth: 2,
-          boxStyle: "accent",
-          glow: false,
-          bgDim: 12
+          bgDim: 12,
+          layers: [
+            createTextLayer({
+              id: "preset_cn_main",
+              badge: "TECH INSIGHT · 01 / 05",
+              text: "서버 업로드 제로,\n브라우저가 곧 스튜디오",
+              subtext: "EXIF 위치 메타데이터 자동 제거와 Canvas 2D 하드웨어 가속으로 완성하는 안전한 카드뉴스",
+              xPct: 11,
+              yPct: 48,
+              textAlign: "left",
+              fontSize: 54,
+              color: "#f8fafc",
+              accentColor: "#00f5d4",
+              strokeWidth: 2,
+              boxStyle: "accent",
+              glow: false
+            }),
+            createTextLayer({
+              id: "preset_cn_cta",
+              badge: "SWIPE NEXT ▶",
+              text: "",
+              subtext: "",
+              xPct: 86,
+              yPct: 89,
+              textAlign: "right",
+              fontSize: 32,
+              color: "#ffd166",
+              accentColor: "#ffd166",
+              strokeWidth: 0,
+              boxStyle: "none",
+              glow: false
+            })
+          ]
         },
         showcase: {
           artId: "holo-poster",
-          badge: "INDIE ARCADE SHOWCASE",
-          text: "ALEPH PROJECT\nEDITION 2026",
-          subtext: "PLAYABLE DEMO NOW AVAILABLE · WEB CANVAS & RETRO SYNTH",
-          xPct: 50,
-          yPct: 50,
-          textAlign: "center",
-          fontSize: 68,
-          color: "#00f5d4",
-          accentColor: "#ffd166",
-          strokeWidth: 5,
-          boxStyle: "hud",
-          glow: true,
-          bgDim: 8
+          bgDim: 8,
+          layers: [
+            createTextLayer({
+              id: "preset_sc_main",
+              badge: "INDIE ARCADE SHOWCASE",
+              text: "ALEPH PROJECT\nEDITION 2026",
+              subtext: "PLAYABLE DEMO NOW AVAILABLE · WEB CANVAS & RETRO SYNTH",
+              xPct: 50,
+              yPct: 50,
+              textAlign: "center",
+              fontSize: 66,
+              color: "#00f5d4",
+              accentColor: "#ffd166",
+              strokeWidth: 5,
+              boxStyle: "hud",
+              glow: true
+            })
+          ]
         }
       };
 
-      const DEFAULT_STARTER_TEMPLATES = [
-        {
-          id: "starter_devlog_01",
-          name: "개발로그 썸네일 (기본)",
-          ratio: "1:1",
-          artId: "cyber-grid",
-          badge: "DEVLOG // 01 · ENGINE UPDATE",
-          text: "픽셀 셰이더 &\n실시간 타격감 엔진",
-          subtext: "프레임 드랍 42% 개선 · 클라이언트 100% 로컬 렌더링 파이프라인 적용",
-          xPct: 50,
-          yPct: 52,
-          textAlign: "center",
-          fontSize: 62,
-          color: "#f8fafc",
-          accentColor: "#00f5d4",
-          strokeWidth: 4,
-          boxStyle: "glass",
-          glow: true,
-          bgDim: 15
-        },
-        {
-          id: "starter_patch_02",
-          name: "게임 패치노트 하단형",
-          ratio: "4:5",
-          artId: "dungeon-core",
-          badge: "PATCH NOTE v2.4 · SEASON 03",
-          text: "심연의 아스트롤라베\n신규 보스 & 룬 각성",
-          subtext: "하드코어 레이드 개방 · 신규 아티팩트 12종 및 밸런스 전면 개편",
-          xPct: 50,
-          yPct: 78,
-          textAlign: "center",
-          fontSize: 58,
-          color: "#ffd166",
-          accentColor: "#ff2a85",
-          strokeWidth: 5,
-          boxStyle: "hud",
-          glow: true,
-          bgDim: 10
-        },
-        {
-          id: "starter_cardnews_03",
-          name: "에디토리얼 카드뉴스",
-          ratio: "1:1",
-          artId: "neon-card",
-          badge: "TECH INSIGHT · 01 / 05",
-          text: "서버 업로드 제로,\n브라우저가 곧 스튜디오",
-          subtext: "EXIF 위치 메타데이터 자동 제거와 Canvas 2D 가속으로 완성하는 안전한 카드뉴스",
-          xPct: 11,
-          yPct: 50,
-          textAlign: "left",
-          fontSize: 54,
-          color: "#f8fafc",
-          accentColor: "#00f5d4",
-          strokeWidth: 2,
-          boxStyle: "accent",
-          glow: false,
-          bgDim: 12
-        }
-      ];
+      function cloneLayers(arr) {
+        return arr.map((l) => {
+          const copy = Object.assign({}, l);
+          delete copy._bounds;
+          return copy;
+        });
+      }
 
-      const state = Object.assign(
-        {
-          ratio: "1:1",
-          uploadedImage: null,
-          uploadedName: "",
-          fitMode: "cover",
-          showTextLayer: true,
-          showBgLayer: true,
-          showGuides: false,
-          zoomPct: 100,
-          isDragging: false
-        },
-        PRESETS.devlog
-      );
+      const state = {
+        ratio: "1:1",
+        artId: "cyber-grid",
+        uploadedImage: null,
+        uploadedName: "",
+        fitMode: "cover",
+        bgDim: 15,
+        showBgLayer: true,
+        showGuides: false,
+        zoomPct: 100,
+        isDragging: false,
+        layers: cloneLayers(PRESETS.devlog.layers),
+        selectedLayerId: PRESETS.devlog.layers[0].id
+      };
+
+      function getSelectedLayer() {
+        let found = state.layers.find((l) => l.id === state.selectedLayerId);
+        if (!found && state.layers.length > 0) {
+          found = state.layers[0];
+          state.selectedLayerId = found.id;
+        }
+        return found || null;
+      }
 
       const canvas = document.getElementById("preview-canvas");
       const ctx = canvas.getContext("2d");
       const statusBanner = document.getElementById("status-banner");
 
-      // 미세 필름 그레인 패턴 생성 (캔버스 질감 향상)
       const grainPattern = (function createGrainPattern() {
         const gCanvas = document.createElement("canvas");
         gCanvas.width = 96;
@@ -935,31 +1034,17 @@
         c.strokeStyle = color;
         c.lineWidth = 3;
         c.beginPath();
-        // 좌상
-        c.moveTo(inset, inset + len);
-        c.lineTo(inset, inset);
-        c.lineTo(inset + len, inset);
-        // 우상
-        c.moveTo(w - inset - len, inset);
-        c.lineTo(w - inset, inset);
-        c.lineTo(w - inset, inset + len);
-        // 좌하
-        c.moveTo(inset, h - inset - len);
-        c.lineTo(inset, h - inset);
-        c.lineTo(inset + len, h - inset);
-        // 우하
-        c.moveTo(w - inset - len, h - inset);
-        c.lineTo(w - inset, h - inset);
-        c.lineTo(w - inset, h - inset - len);
+        c.moveTo(inset, inset + len); c.lineTo(inset, inset); c.lineTo(inset + len, inset);
+        c.moveTo(w - inset - len, inset); c.lineTo(w - inset, inset); c.lineTo(w - inset, inset + len);
+        c.moveTo(inset, h - inset - len); c.lineTo(inset, h - inset); c.lineTo(inset + len, h - inset);
+        c.moveTo(w - inset - len, h - inset); c.lineTo(w - inset, h - inset); c.lineTo(w - inset, h - inset - len);
         c.stroke();
         c.restore();
       }
 
       function drawBuiltInArt(c, w, h, artId) {
         c.save();
-
         if (artId === "cyber-grid") {
-          // 1. 딥 옵시디언 & 인디고 베이스
           const bg = c.createLinearGradient(0, 0, w, h);
           bg.addColorStop(0, "#040816");
           bg.addColorStop(0.55, "#0a1738");
@@ -967,7 +1052,6 @@
           c.fillStyle = bg;
           c.fillRect(0, 0, w, h);
 
-          // 2. 볼류메트릭 시안 & 마젠타 글로우 오브
           const glow1 = c.createRadialGradient(w * 0.22, h * 0.22, 10, w * 0.22, h * 0.22, w * 0.55);
           glow1.addColorStop(0, "rgba(0, 245, 212, 0.26)");
           glow1.addColorStop(1, "rgba(0, 245, 212, 0)");
@@ -980,7 +1064,6 @@
           c.fillStyle = glow2;
           c.fillRect(0, 0, w, h);
 
-          // 3. 원근감 투시 그리드 바닥
           const horizonY = h * 0.62;
           c.strokeStyle = "rgba(0, 245, 212, 0.22)";
           c.lineWidth = 2;
@@ -999,7 +1082,6 @@
             c.stroke();
           }
 
-          // 4. 상단 테크니컬 헤더 라인 & 도트 매트릭스
           c.fillStyle = "rgba(0, 245, 212, 0.35)";
           for (let gx = 64; gx <= 220; gx += 18) {
             for (let gy = 64; gy <= 136; gy += 18) {
@@ -1013,7 +1095,6 @@
 
           drawCornerMarks(c, w, h, "rgba(0, 245, 212, 0.75)", 38, 36);
         } else if (artId === "dungeon-core") {
-          // 1. 심연 크림슨 & 로열 퍼플 비네트
           const bg = c.createRadialGradient(w * 0.5, h * 0.38, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
           bg.addColorStop(0, "#3b0a2a");
           bg.addColorStop(0.45, "#140f33");
@@ -1021,12 +1102,10 @@
           c.fillStyle = bg;
           c.fillRect(0, 0, w, h);
 
-          // 2. 다중 정밀 아스트롤라베 마법진/레이더 링
           const cx = w * 0.5;
           const cy = h * 0.38;
           const baseR = Math.min(w, h) * 0.28;
 
-          // 코어 발광
           const coreGlow = c.createRadialGradient(cx, cy, 4, cx, cy, baseR * 0.9);
           coreGlow.addColorStop(0, "rgba(255, 209, 102, 0.55)");
           coreGlow.addColorStop(0.35, "rgba(255, 42, 133, 0.28)");
@@ -1036,7 +1115,6 @@
           c.arc(cx, cy, baseR * 0.9, 0, Math.PI * 2);
           c.fill();
 
-          // 외곽 눈금 링
           c.strokeStyle = "rgba(255, 209, 102, 0.48)";
           c.lineWidth = 2.5;
           c.beginPath();
@@ -1063,7 +1141,6 @@
             c.stroke();
           }
 
-          // 중앙 입체 크리스탈 다이아몬드
           const dR = baseR * 0.42;
           c.fillStyle = "rgba(255, 209, 102, 0.22)";
           c.strokeStyle = "#ffd166";
@@ -1077,25 +1154,18 @@
           c.fill();
           c.stroke();
 
-          // 부유 에너지 파티클
-          const sparks = [
-            [0.24, 0.26, 5], [0.76, 0.22, 4], [0.18, 0.52, 6],
-            [0.82, 0.48, 5], [0.34, 0.18, 3], [0.68, 0.56, 4]
-          ];
-          sparks.forEach(([sx, sy, sr]) => {
+          [[0.24, 0.26, 5], [0.76, 0.22, 4], [0.18, 0.52, 6], [0.82, 0.48, 5]].forEach(([sx, sy, sr]) => {
             c.fillStyle = "#ffd166";
             c.beginPath();
             c.arc(w * sx, h * sy, sr, 0, Math.PI * 2);
             c.fill();
           });
 
-          // 이중 골드 프레임
           c.strokeStyle = "rgba(255, 209, 102, 0.5)";
           c.lineWidth = 2;
           c.strokeRect(34, 34, w - 68, h - 68);
           drawCornerMarks(c, w, h, "#ffd166", 26, 42);
         } else if (artId === "neon-card") {
-          // 에디토리얼 메쉬 그라데이션 & 대각선 스포트라이트
           const bg = c.createLinearGradient(0, 0, w, h);
           bg.addColorStop(0, "#081226");
           bg.addColorStop(0.5, "#111b3d");
@@ -1103,7 +1173,6 @@
           c.fillStyle = bg;
           c.fillRect(0, 0, w, h);
 
-          // 대각선 빛줄기
           c.save();
           c.translate(w * 0.5, h * 0.5);
           c.rotate((-28 * Math.PI) / 180);
@@ -1115,7 +1184,6 @@
           c.fillRect(-w, -180, w * 2, 360);
           c.restore();
 
-          // 외곽 장식 라인 & 페이지 인덱스 표시
           c.strokeStyle = "rgba(248, 250, 252, 0.16)";
           c.lineWidth = 2;
           c.strokeRect(48, 48, w - 96, h - 96);
@@ -1128,7 +1196,6 @@
           c.textAlign = "left";
           c.fillText("ARCADE EDITORIAL SERIES", 72, h - 72);
         } else {
-          // 홀로그램 아케이드 포스터
           const bg = c.createLinearGradient(0, 0, w, h);
           bg.addColorStop(0, "#060814");
           bg.addColorStop(0.5, "#17113b");
@@ -1136,7 +1203,6 @@
           c.fillStyle = bg;
           c.fillRect(0, 0, w, h);
 
-          // 프리즘 웨이브 밴드
           const prism = c.createLinearGradient(0, h * 0.15, w, h * 0.85);
           prism.addColorStop(0, "rgba(0, 245, 212, 0.32)");
           prism.addColorStop(0.5, "rgba(255, 42, 133, 0.28)");
@@ -1150,7 +1216,6 @@
           c.closePath();
           c.fill();
 
-          // 스캔라인 효과
           c.fillStyle = "rgba(4, 7, 18, 0.28)";
           for (let sy = 0; sy < h; sy += 8) {
             c.fillRect(0, sy, w, 3);
@@ -1159,12 +1224,10 @@
           drawCornerMarks(c, w, h, "#00f5d4", 36, 48);
         }
 
-        // 미세 필름 그레인 오버레이
         if (grainPattern) {
           c.fillStyle = grainPattern;
           c.fillRect(0, 0, w, h);
         }
-
         c.restore();
       }
 
@@ -1203,6 +1266,285 @@
         return lines;
       }
 
+      function renderCardContainer(c, rectX, rectY, rectW, rectH, boxStyle, accent) {
+        if (boxStyle === "none") return;
+        c.save();
+        if (boxStyle === "glass") {
+          c.shadowColor = "rgba(0, 0, 0, 0.65)";
+          c.shadowBlur = 32;
+          c.shadowOffsetY = 12;
+          c.fillStyle = "rgba(8, 14, 34, 0.74)";
+          c.beginPath();
+          if (typeof c.roundRect === "function") c.roundRect(rectX, rectY, rectW, rectH, 20);
+          else c.rect(rectX, rectY, rectW, rectH);
+          c.fill();
+
+          c.shadowBlur = 0;
+          c.shadowOffsetY = 0;
+          c.strokeStyle = "rgba(255, 255, 255, 0.24)";
+          c.lineWidth = 2;
+          c.stroke();
+
+          const rim = c.createLinearGradient(rectX, rectY, rectX + rectW, rectY);
+          rim.addColorStop(0, "rgba(0, 245, 212, 0)");
+          rim.addColorStop(0.5, accent);
+          rim.addColorStop(1, "rgba(0, 245, 212, 0)");
+          c.strokeStyle = rim;
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(rectX + 24, rectY + 1);
+          c.lineTo(rectX + rectW - 24, rectY + 1);
+          c.stroke();
+        } else if (boxStyle === "hud") {
+          c.fillStyle = "rgba(5, 9, 22, 0.84)";
+          c.fillRect(rectX, rectY, rectW, rectH);
+          c.strokeStyle = "rgba(0, 245, 212, 0.28)";
+          c.lineWidth = 1.5;
+          c.strokeRect(rectX, rectY, rectW, rectH);
+
+          const bLen = 22;
+          c.strokeStyle = accent;
+          c.lineWidth = 4;
+          c.beginPath();
+          c.moveTo(rectX, rectY + bLen); c.lineTo(rectX, rectY); c.lineTo(rectX + bLen, rectY);
+          c.moveTo(rectX + rectW - bLen, rectY); c.lineTo(rectX + rectW, rectY); c.lineTo(rectX + rectW, rectY + bLen);
+          c.moveTo(rectX, rectY + rectH - bLen); c.lineTo(rectX, rectY + rectH); c.lineTo(rectX + bLen, rectY + rectH);
+          c.moveTo(rectX + rectW - bLen, rectY + rectH); c.lineTo(rectX + rectW, rectY + rectH); c.lineTo(rectX + rectW, rectY + rectH - bLen);
+          c.stroke();
+        } else if (boxStyle === "accent") {
+          const grad = c.createLinearGradient(rectX, rectY, rectX + rectW, rectY);
+          grad.addColorStop(0, "rgba(6, 11, 28, 0.88)");
+          grad.addColorStop(1, "rgba(6, 11, 28, 0.45)");
+          c.fillStyle = grad;
+          c.fillRect(rectX, rectY, rectW, rectH);
+
+          c.fillStyle = accent;
+          c.fillRect(rectX, rectY, 8, rectH);
+        }
+        c.restore();
+      }
+
+      function renderSingleLayer(c, w, h, layer, isSelected, forExport) {
+        if (!layer.visible) {
+          layer._bounds = null;
+          return;
+        }
+
+        const accent = layer.accentColor || (layer.color !== "#f8fafc" ? layer.color : "#00f5d4");
+
+        // 이미지 오버레이 레이어 렌더링
+        if (layer.type === "image" && layer.img) {
+          const iw = layer.img.naturalWidth || layer.img.width;
+          const ih = layer.img.naturalHeight || layer.img.height;
+          if (!iw || !ih) return;
+
+          const targetW = Math.round(w * ((layer.imgScale || 36) / 100));
+          const targetH = Math.round((ih / iw) * targetW);
+          const anchorX = Math.round((layer.xPct / 100) * w);
+          const anchorY = Math.round((layer.yPct / 100) * h);
+
+          let drawX = anchorX - targetW / 2;
+          if (layer.textAlign === "left") drawX = anchorX;
+          else if (layer.textAlign === "right") drawX = anchorX - targetW;
+
+          const drawY = Math.max(16, Math.min(h - targetH - 16, anchorY - targetH / 2));
+          drawX = Math.max(16, Math.min(w - targetW - 16, drawX));
+
+          const pad = layer.boxStyle !== "none" ? 16 : 0;
+          const rectX = drawX - pad;
+          const rectY = drawY - pad;
+          const rectW = targetW + pad * 2;
+          const rectH = targetH + pad * 2;
+
+          renderCardContainer(c, rectX, rectY, rectW, rectH, layer.boxStyle, accent);
+
+          c.save();
+          if (layer.glow) {
+            c.shadowColor = accent;
+            c.shadowBlur = 24;
+          }
+          c.drawImage(layer.img, drawX, drawY, targetW, targetH);
+          if (layer.strokeWidth > 0) {
+            c.shadowBlur = 0;
+            c.strokeStyle = layer.color || accent;
+            c.lineWidth = layer.strokeWidth;
+            c.strokeRect(drawX, drawY, targetW, targetH);
+          }
+          c.restore();
+
+          layer._bounds = { x: rectX, y: rectY, w: rectW, h: rectH };
+
+          if (!forExport && isSelected && state.isDragging) {
+            c.save();
+            c.strokeStyle = "#ffd166";
+            c.lineWidth = 4;
+            c.setLineDash([12, 8]);
+            c.strokeRect(rectX, rectY, rectW, rectH);
+            c.restore();
+          }
+          return;
+        }
+
+        // 텍스트 / 카드 / 스티커 레이어 렌더링
+        const sansFont = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        const monoFont = 'ui-monospace, "Cascadia Code", "Consolas", monospace';
+        const maxContentW = w * 0.84;
+
+        const badgeText = (layer.badge || "").trim();
+        const badgeFontSize = Math.max(18, Math.round(layer.fontSize * 0.36));
+        let badgeW = 0;
+        const badgeH = badgeText ? badgeFontSize + 18 : 0;
+        if (badgeText) {
+          c.font = `800 ${badgeFontSize}px ${monoFont}`;
+          badgeW = Math.min(maxContentW, c.measureText(badgeText).width + 34);
+        }
+
+        c.font = `900 ${layer.fontSize}px ${sansFont}`;
+        const titleLines = wrapTextLines(c, layer.text, maxContentW);
+        const titleLineH = Math.round(layer.fontSize * 1.24);
+        let titleMaxW = 0;
+        titleLines.forEach((ln) => {
+          const mw = c.measureText(ln).width;
+          if (mw > titleMaxW) titleMaxW = mw;
+        });
+
+        const subFontSize = Math.max(20, Math.round(layer.fontSize * 0.42));
+        c.font = `500 ${subFontSize}px ${sansFont}`;
+        const subLines = wrapTextLines(c, layer.subtext, maxContentW);
+        const subLineH = Math.round(subFontSize * 1.42);
+        let subMaxW = 0;
+        subLines.forEach((ln) => {
+          const mw = c.measureText(ln).width;
+          if (mw > subMaxW) subMaxW = mw;
+        });
+
+        if (!badgeText && titleLines.length === 0 && subLines.length === 0) {
+          layer._bounds = null;
+          return;
+        }
+
+        const gapAfterBadge = badgeText && titleLines.length > 0 ? 18 : 0;
+        const dividerH = titleLines.length > 0 && subLines.length > 0 ? 24 : 0;
+        const totalContentH = badgeH + gapAfterBadge + titleLines.length * titleLineH + dividerH + subLines.length * subLineH;
+
+        const isBadgeOnly = badgeText && titleLines.length === 0 && subLines.length === 0;
+        const blockMaxW = isBadgeOnly ? badgeW : Math.max(badgeW, titleMaxW, subMaxW, 220);
+
+        const anchorX = Math.round((layer.xPct / 100) * w);
+        let topY = Math.round((layer.yPct / 100) * h - totalContentH / 2);
+        topY = Math.max(24, Math.min(h - totalContentH - 24, topY));
+
+        let blockLeft = anchorX;
+        if (layer.textAlign === "center") blockLeft = anchorX - blockMaxW / 2;
+        else if (layer.textAlign === "right") blockLeft = anchorX - blockMaxW;
+
+        const padX = isBadgeOnly ? 10 : 32;
+        const padY = isBadgeOnly ? 8 : 26;
+        const rectX = Math.max(16, blockLeft - padX);
+        const rectY = Math.max(16, topY - padY);
+        const rectW = Math.min(w - 32, blockMaxW + padX * 2);
+        const rectH = totalContentH + padY * 2;
+
+        renderCardContainer(c, rectX, rectY, rectW, rectH, layer.boxStyle, accent);
+
+        let cursorY = topY;
+
+        if (badgeText) {
+          c.save();
+          c.font = `800 ${badgeFontSize}px ${monoFont}`;
+          let pillX = anchorX;
+          if (layer.textAlign === "center") pillX = anchorX - badgeW / 2;
+          else if (layer.textAlign === "right") pillX = anchorX - badgeW;
+
+          c.fillStyle = "rgba(6, 12, 30, 0.78)";
+          c.strokeStyle = accent;
+          c.lineWidth = 2.5;
+          c.beginPath();
+          if (typeof c.roundRect === "function") c.roundRect(pillX, cursorY, badgeW, badgeH, 999);
+          else c.rect(pillX, cursorY, badgeW, badgeH);
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = accent;
+          c.textBaseline = "middle";
+          c.textAlign = "center";
+          c.fillText(badgeText, pillX + badgeW / 2, cursorY + badgeH / 2 + 1);
+          c.restore();
+
+          cursorY += badgeH + gapAfterBadge;
+        }
+
+        if (titleLines.length > 0) {
+          c.save();
+          c.font = `900 ${layer.fontSize}px ${sansFont}`;
+          c.textBaseline = "top";
+          c.textAlign = layer.textAlign;
+          c.lineJoin = "round";
+          c.miterLimit = 2;
+
+          if (layer.glow) {
+            c.shadowColor = layer.color === "#f8fafc" ? accent : layer.color;
+            c.shadowBlur = 22;
+          } else {
+            c.shadowColor = "rgba(0, 0, 0, 0.75)";
+            c.shadowBlur = 12;
+            c.shadowOffsetY = 4;
+          }
+
+          titleLines.forEach((ln, idx) => {
+            const ly = cursorY + idx * titleLineH;
+            if (layer.strokeWidth > 0) {
+              c.strokeStyle = "#040712";
+              c.lineWidth = layer.strokeWidth;
+              c.strokeText(ln, anchorX, ly);
+            }
+            c.fillStyle = layer.color;
+            c.fillText(ln, anchorX, ly);
+          });
+          c.restore();
+
+          cursorY += titleLines.length * titleLineH;
+        }
+
+        if (subLines.length > 0) {
+          if (titleLines.length > 0) {
+            c.save();
+            const divW = Math.min(120, blockMaxW * 0.35);
+            let divX = anchorX;
+            if (layer.textAlign === "center") divX = anchorX - divW / 2;
+            else if (layer.textAlign === "right") divX = anchorX - divW;
+            c.fillStyle = accent;
+            c.fillRect(divX, cursorY + 10, divW, 3);
+            c.restore();
+            cursorY += dividerH;
+          }
+
+          c.save();
+          c.font = `500 ${subFontSize}px ${sansFont}`;
+          c.textBaseline = "top";
+          c.textAlign = layer.textAlign;
+          c.fillStyle = "#cbd5e1";
+          c.shadowColor = "rgba(0, 0, 0, 0.85)";
+          c.shadowBlur = 8;
+
+          subLines.forEach((ln, idx) => {
+            c.fillText(ln, anchorX, cursorY + idx * subLineH);
+          });
+          c.restore();
+        }
+
+        layer._bounds = { x: rectX, y: rectY, w: rectW, h: rectH };
+
+        if (!forExport && isSelected && state.isDragging) {
+          c.save();
+          c.strokeStyle = "#ffd166";
+          c.lineWidth = 4;
+          c.setLineDash([12, 8]);
+          c.strokeRect(rectX, rectY, rectW, rectH);
+          c.restore();
+        }
+      }
+
       function renderCanvas(forExport) {
         const dim = RATIOS[state.ratio] || RATIOS["1:1"];
         if (canvas.width !== dim.w || canvas.height !== dim.h) {
@@ -1214,7 +1556,7 @@
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        // 1. 배경 레이어
+        // 최하단 배경 레이어
         if (state.showBgLayer) {
           if (state.uploadedImage) {
             drawUploadedImage(ctx, state.uploadedImage, w, h, state.fitMode);
@@ -1230,331 +1572,172 @@
           }
         }
 
-        // 2. 타이포그래피 & 카드 레이어
-        if (state.showTextLayer) {
-          const sansFont = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-          const monoFont = 'ui-monospace, "Cascadia Code", "Consolas", monospace';
-          const maxContentW = w * 0.82;
+        // 멀티 레이어 순차 합성 (배열 인덱스 0 -> 상단)
+        state.layers.forEach((layer) => {
+          renderSingleLayer(ctx, w, h, layer, layer.id === state.selectedLayerId, forExport);
+        });
 
-          // 배지 측정
-          const badgeText = (state.badge || "").trim();
-          const badgeFontSize = Math.max(18, Math.round(state.fontSize * 0.34));
-          let badgeW = 0;
-          const badgeH = badgeText ? badgeFontSize + 18 : 0;
-          if (badgeText) {
-            ctx.font = `800 ${badgeFontSize}px ${monoFont}`;
-            badgeW = Math.min(maxContentW, ctx.measureText(badgeText).width + 34);
-          }
-
-          // 대제목 측정
-          ctx.font = `900 ${state.fontSize}px ${sansFont}`;
-          const titleLines = wrapTextLines(ctx, state.text, maxContentW);
-          const titleLineH = Math.round(state.fontSize * 1.24);
-          let titleMaxW = 0;
-          titleLines.forEach((ln) => {
-            const mw = ctx.measureText(ln).width;
-            if (mw > titleMaxW) titleMaxW = mw;
-          });
-
-          // 서브 카피 측정
-          const subFontSize = Math.max(20, Math.round(state.fontSize * 0.42));
-          ctx.font = `500 ${subFontSize}px ${sansFont}`;
-          const subLines = wrapTextLines(ctx, state.subtext, maxContentW);
-          const subLineH = Math.round(subFontSize * 1.42);
-          let subMaxW = 0;
-          subLines.forEach((ln) => {
-            const mw = ctx.measureText(ln).width;
-            if (mw > subMaxW) subMaxW = mw;
-          });
-
-          const hasAnyContent = badgeText || titleLines.length > 0 || subLines.length > 0;
-          if (hasAnyContent) {
-            const gapAfterBadge = badgeText && titleLines.length > 0 ? 18 : 0;
-            const dividerH = titleLines.length > 0 && subLines.length > 0 ? 24 : 0;
-            const totalContentH =
-              badgeH +
-              gapAfterBadge +
-              titleLines.length * titleLineH +
-              dividerH +
-              subLines.length * subLineH;
-
-            const blockMaxW = Math.max(badgeW, titleMaxW, subMaxW, 240);
-            const anchorX = Math.round((state.xPct / 100) * w);
-            let topY = Math.round((state.yPct / 100) * h - totalContentH / 2);
-            topY = Math.max(36, Math.min(h - totalContentH - 36, topY));
-
-            let blockLeft = anchorX;
-            if (state.textAlign === "center") blockLeft = anchorX - blockMaxW / 2;
-            else if (state.textAlign === "right") blockLeft = anchorX - blockMaxW;
-
-            const padX = 34;
-            const padY = 28;
-            const rectX = Math.max(20, blockLeft - padX);
-            const rectY = Math.max(20, topY - padY);
-            const rectW = Math.min(w - 40, blockMaxW + padX * 2);
-            const rectH = totalContentH + padY * 2;
-            const accent = state.accentColor || "#00f5d4";
-
-            // 카드 컨테이너 렌더링
-            if (state.boxStyle !== "none") {
-              ctx.save();
-              if (state.boxStyle === "glass") {
-                ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-                ctx.shadowBlur = 32;
-                ctx.shadowOffsetY = 12;
-                ctx.fillStyle = "rgba(8, 14, 34, 0.74)";
-                ctx.beginPath();
-                if (typeof ctx.roundRect === "function") ctx.roundRect(rectX, rectY, rectW, rectH, 20);
-                else ctx.rect(rectX, rectY, rectW, rectH);
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                ctx.shadowOffsetY = 0;
-                ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                // 상단 스페큘러 하이라이트 라인
-                const rim = ctx.createLinearGradient(rectX, rectY, rectX + rectW, rectY);
-                rim.addColorStop(0, "rgba(0, 245, 212, 0)");
-                rim.addColorStop(0.5, accent);
-                rim.addColorStop(1, "rgba(0, 245, 212, 0)");
-                ctx.strokeStyle = rim;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(rectX + 24, rectY + 1);
-                ctx.lineTo(rectX + rectW - 24, rectY + 1);
-                ctx.stroke();
-              } else if (state.boxStyle === "hud") {
-                ctx.fillStyle = "rgba(5, 9, 22, 0.84)";
-                ctx.fillRect(rectX, rectY, rectW, rectH);
-                ctx.strokeStyle = "rgba(0, 245, 212, 0.28)";
-                ctx.lineWidth = 1.5;
-                ctx.strokeRect(rectX, rectY, rectW, rectH);
-
-                // 4모서리 테크니컬 브래킷
-                const bLen = 22;
-                ctx.strokeStyle = accent;
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(rectX, rectY + bLen); ctx.lineTo(rectX, rectY); ctx.lineTo(rectX + bLen, rectY);
-                ctx.moveTo(rectX + rectW - bLen, rectY); ctx.lineTo(rectX + rectW, rectY); ctx.lineTo(rectX + rectW, rectY + bLen);
-                ctx.moveTo(rectX, rectY + rectH - bLen); ctx.lineTo(rectX, rectY + rectH); ctx.lineTo(rectX + bLen, rectY + rectH);
-                ctx.moveTo(rectX + rectW - bLen, rectY + rectH); ctx.lineTo(rectX + rectW, rectY + rectH); ctx.lineTo(rectX + rectW, rectY + rectH - bLen);
-                ctx.stroke();
-              } else if (state.boxStyle === "accent") {
-                const grad = ctx.createLinearGradient(rectX, rectY, rectX + rectW, rectY);
-                grad.addColorStop(0, "rgba(6, 11, 28, 0.88)");
-                grad.addColorStop(1, "rgba(6, 11, 28, 0.45)");
-                ctx.fillStyle = grad;
-                ctx.fillRect(rectX, rectY, rectW, rectH);
-
-                ctx.fillStyle = accent;
-                ctx.fillRect(rectX, rectY, 8, rectH);
-              }
-              ctx.restore();
-            }
-
-            let cursorY = topY;
-
-            // 1) 배지 Pill 렌더링
-            if (badgeText) {
-              ctx.save();
-              ctx.font = `800 ${badgeFontSize}px ${monoFont}`;
-              let pillX = anchorX;
-              if (state.textAlign === "center") pillX = anchorX - badgeW / 2;
-              else if (state.textAlign === "right") pillX = anchorX - badgeW;
-
-              ctx.fillStyle = "rgba(0, 245, 212, 0.14)";
-              ctx.strokeStyle = accent;
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              if (typeof ctx.roundRect === "function") ctx.roundRect(pillX, cursorY, badgeW, badgeH, 999);
-              else ctx.rect(pillX, cursorY, badgeW, badgeH);
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.fillStyle = accent;
-              ctx.textBaseline = "middle";
-              ctx.textAlign = "center";
-              ctx.fillText(badgeText, pillX + badgeW / 2, cursorY + badgeH / 2 + 1);
-              ctx.restore();
-
-              cursorY += badgeH + gapAfterBadge;
-            }
-
-            // 2) 대제목 렌더링
-            if (titleLines.length > 0) {
-              ctx.save();
-              ctx.font = `900 ${state.fontSize}px ${sansFont}`;
-              ctx.textBaseline = "top";
-              ctx.textAlign = state.textAlign;
-              ctx.lineJoin = "round";
-              ctx.miterLimit = 2;
-
-              if (state.glow) {
-                ctx.shadowColor = state.color === "#f8fafc" ? accent : state.color;
-                ctx.shadowBlur = 22;
-              } else {
-                ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-                ctx.shadowBlur = 12;
-                ctx.shadowOffsetY = 4;
-              }
-
-              titleLines.forEach((ln, idx) => {
-                const ly = cursorY + idx * titleLineH;
-                if (state.strokeWidth > 0) {
-                  ctx.strokeStyle = "#040712";
-                  ctx.lineWidth = state.strokeWidth;
-                  ctx.strokeText(ln, anchorX, ly);
-                }
-                ctx.fillStyle = state.color;
-                ctx.fillText(ln, anchorX, ly);
-              });
-              ctx.restore();
-
-              cursorY += titleLines.length * titleLineH;
-            }
-
-            // 3) 구분선 & 서브 카피 렌더링
-            if (subLines.length > 0) {
-              if (titleLines.length > 0) {
-                ctx.save();
-                const divW = Math.min(120, blockMaxW * 0.35);
-                let divX = anchorX;
-                if (state.textAlign === "center") divX = anchorX - divW / 2;
-                else if (state.textAlign === "right") divX = anchorX - divW;
-                ctx.fillStyle = accent;
-                ctx.fillRect(divX, cursorY + 10, divW, 3);
-                ctx.restore();
-                cursorY += dividerH;
-              }
-
-              ctx.save();
-              ctx.font = `500 ${subFontSize}px ${sansFont}`;
-              ctx.textBaseline = "top";
-              ctx.textAlign = state.textAlign;
-              ctx.fillStyle = "#cbd5e1";
-              ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-              ctx.shadowBlur = 8;
-
-              subLines.forEach((ln, idx) => {
-                ctx.fillText(ln, anchorX, cursorY + idx * subLineH);
-              });
-              ctx.restore();
-            }
-
-            // 드래그 중 바운딩 가이드
-            if (!forExport && state.isDragging) {
-              ctx.save();
-              ctx.strokeStyle = "#ffd166";
-              ctx.lineWidth = 4;
-              ctx.setLineDash([12, 8]);
-              ctx.strokeRect(rectX, rectY, rectW, rectH);
-              ctx.restore();
-            }
-          }
-        }
-
-        // 3. 안전 가이드선
+        // 안전 가이드선
         if (!forExport && state.showGuides) {
           ctx.save();
           ctx.strokeStyle = "rgba(0, 245, 212, 0.55)";
           ctx.lineWidth = 2;
           ctx.setLineDash([8, 8]);
           ctx.beginPath();
-          ctx.moveTo(w / 2, 0);
-          ctx.lineTo(w / 2, h);
-          ctx.moveTo(0, h / 2);
-          ctx.lineTo(w, h / 2);
+          ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+          ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
           ctx.stroke();
           ctx.strokeRect(w * 0.07, h * 0.07, w * 0.86, h * 0.86);
           ctx.restore();
         }
       }
 
-      function syncControls() {
-        document.querySelectorAll("#ratio-group button").forEach((b) => {
-          b.classList.toggle("active", b.dataset.ratio === state.ratio);
-        });
-        document.querySelectorAll("#art-group button").forEach((b) => {
-          b.classList.toggle("active", !state.uploadedImage && b.dataset.art === state.artId);
-        });
-        document.querySelectorAll("#box-style-group button").forEach((b) => {
-          b.classList.toggle("active", b.dataset.box === state.boxStyle);
-        });
+      function getLayerDisplayName(layer) {
+        if (layer.type === "image") return layer.name || "이미지 레이어";
+        const raw = (layer.text || layer.badge || "빈 텍스트 레이어").split("\n")[0];
+        return raw.slice(0, 18);
+      }
 
-        document.getElementById("btn-fit-cover").classList.toggle("active", state.fitMode === "cover");
-        document.getElementById("btn-fit-contain").classList.toggle("active", state.fitMode === "contain");
+      function renderLayerStackUI() {
+        const stackEl = document.getElementById("layer-stack");
+        document.getElementById("layer-count-badge").textContent = `${state.layers.length + 1}개 레이어`;
+        stackEl.innerHTML = "";
 
-        document.querySelectorAll("[data-align-h]").forEach((b) => {
-          b.classList.toggle("active", b.dataset.alignH === state.textAlign);
-        });
+        // 포토샵과 동일하게 최상단 레이어가 목록 맨 위에 표시되도록 역순 렌더링
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const lyr = state.layers[i];
+          const isSel = lyr.id === state.selectedLayerId;
+          const row = document.createElement("div");
+          row.className = "layer-row" + (isSel ? " selected" : "");
+          row.dataset.layerId = lyr.id;
 
-        const vActive = state.yPct <= 24 ? "top" : state.yPct >= 74 ? "bottom" : "middle";
-        document.querySelectorAll("[data-align-v]").forEach((b) => {
-          b.classList.toggle("active", b.dataset.alignV === vActive);
-        });
+          const iconLabel = lyr.type === "image" ? "IMG" : lyr.text ? "T" : "TAG";
+          row.innerHTML = `
+            <button type="button" class="eye-btn ${lyr.visible ? "" : "off"}" data-lact="eye" title="레이어 표시/숨김">👁️</button>
+            <div class="layer-thumb">${iconLabel}</div>
+            <div class="layer-title"><strong>${escapeHtml(getLayerDisplayName(lyr))}</strong></div>
+            <div class="layer-actions">
+              <button type="button" class="layer-mini-btn" data-lact="up" title="위로 이동">▲</button>
+              <button type="button" class="layer-mini-btn" data-lact="down" title="아래로 이동">▼</button>
+              <button type="button" class="layer-mini-btn" data-lact="dup" title="레이어 복제">⧉</button>
+              <button type="button" class="layer-mini-btn del" data-lact="del" title="레이어 삭제">✕</button>
+            </div>
+          `;
+          stackEl.appendChild(row);
+        }
 
-        document.getElementById("badge-input").value = state.badge || "";
-        document.getElementById("text-input").value = state.text || "";
-        document.getElementById("subtext-input").value = state.subtext || "";
-
-        document.getElementById("bg-dim").value = String(state.bgDim);
-        document.getElementById("val-dim").textContent = `${state.bgDim}%`;
-
-        document.getElementById("pos-x").value = String(state.xPct);
-        document.getElementById("pos-y").value = String(state.yPct);
-        document.getElementById("val-x").textContent = `${state.xPct}%`;
-        document.getElementById("val-y").textContent = `${state.yPct}%`;
-
-        document.getElementById("font-size").value = String(state.fontSize);
-        document.getElementById("val-size").textContent = `${state.fontSize}px`;
-        document.getElementById("stroke-width").value = String(state.strokeWidth);
-        document.getElementById("val-stroke").textContent = `${state.strokeWidth}px`;
-        document.getElementById("text-color").value = state.color;
-
-        const glowBtn = document.getElementById("btn-toggle-glow");
-        glowBtn.textContent = `네온글로우: ${state.glow ? "ON" : "OFF"}`;
-        glowBtn.classList.toggle("active", state.glow);
-        document.getElementById("tool-glow").classList.toggle("active", state.glow);
-        document.getElementById("tool-box").classList.toggle("active", state.boxStyle !== "none");
-        document.getElementById("tool-guides").classList.toggle("active", state.showGuides);
-
-        const dim = RATIOS[state.ratio];
-        document.getElementById("doc-tab-title").textContent = `card-project.psd @ ${state.zoomPct}% (${dim.label}, RGB/8)`;
-        document.getElementById("status-dim").textContent = `문서: ${dim.w} × ${dim.h} px | 72 ppi | RGB/8`;
-        document.getElementById("status-zoom").textContent = `배율: ${state.zoomPct}% · 좌표: (${state.xPct}%, ${state.yPct}%)`;
-
-        document.getElementById("ruler-top").innerHTML = `<span>0</span><span>${Math.round(dim.w * 0.25)}</span><span>${Math.round(dim.w * 0.5)}</span><span>${Math.round(dim.w * 0.75)}</span><span>${dim.w}</span>`;
-        document.getElementById("ruler-left").innerHTML = `<span>0</span><span>${Math.round(dim.h * 0.25)}</span><span>${Math.round(dim.h * 0.5)}</span><span>${Math.round(dim.h * 0.75)}</span><span>${dim.h}</span>`;
-
-        canvas.style.transform = `scale(${state.zoomPct / 100})`;
-
-        const firstLine = ((state.text || state.badge || "빈 레이어").split("\n")[0]).slice(0, 18);
-        document.getElementById("layer-text-label").textContent = `T · ${firstLine}`;
+        // 고정 베이스 배경 레이어 행
         const artNames = {
           "cyber-grid": "사이버그리드",
           "dungeon-core": "아스트롤라베",
           "neon-card": "글래스스테이지",
           "holo-poster": "홀로포스터"
         };
-        document.getElementById("layer-bg-label").textContent = state.uploadedImage
-          ? `이미지 (${state.uploadedName})`
+        const bgName = state.uploadedImage
+          ? `배경 이미지 (${state.uploadedName})`
           : `스테이지 (${artNames[state.artId] || state.artId})`;
 
-        document.getElementById("eye-text-layer").classList.toggle("off", !state.showTextLayer);
-        document.getElementById("eye-bg-layer").classList.toggle("off", !state.showBgLayer);
+        const bgRow = document.createElement("div");
+        bgRow.className = "layer-row bg-locked";
+        bgRow.innerHTML = `
+          <button type="button" class="eye-btn ${state.showBgLayer ? "" : "off"}" id="eye-bg-layer" title="배경 레이어 표시/숨김">👁️</button>
+          <div class="layer-thumb">BG</div>
+          <div class="layer-title" style="color:var(--muted);">${escapeHtml(bgName)}</div>
+        `;
+        stackEl.appendChild(bgRow);
       }
 
-      function handleImageFile(file) {
+      function syncControls() {
+        const active = getSelectedLayer();
+
+        document.querySelectorAll("#ratio-group button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ratio === state.ratio);
+        });
+        document.querySelectorAll("#art-group button").forEach((b) => {
+          b.classList.toggle("active", !state.uploadedImage && b.dataset.art === state.artId);
+        });
+
+        document.getElementById("btn-fit-cover").classList.toggle("active", state.fitMode === "cover");
+        document.getElementById("btn-fit-contain").classList.toggle("active", state.fitMode === "contain");
+        document.getElementById("bg-dim").value = String(state.bgDim);
+        document.getElementById("val-dim").textContent = `${state.bgDim}%`;
+
+        if (active) {
+          const isImg = active.type === "image";
+          document.getElementById("active-layer-tag").textContent = isImg
+            ? `IMG · ${getLayerDisplayName(active).slice(0, 12)}`
+            : `T · ${getLayerDisplayName(active).slice(0, 12)}`;
+
+          document.getElementById("text-props-wrap").style.display = isImg ? "none" : "flex";
+          document.getElementById("badge-input").value = active.badge || "";
+          document.getElementById("text-input").value = active.text || "";
+          document.getElementById("subtext-input").value = active.subtext || "";
+
+          document.querySelectorAll("#box-style-group button").forEach((b) => {
+            b.classList.toggle("active", b.dataset.box === active.boxStyle);
+          });
+          document.querySelectorAll("[data-align-h]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.alignH === active.textAlign);
+          });
+
+          const vActive = active.yPct <= 24 ? "top" : active.yPct >= 74 ? "bottom" : "middle";
+          document.querySelectorAll("[data-align-v]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.alignV === vActive);
+          });
+
+          document.getElementById("pos-x").value = String(active.xPct);
+          document.getElementById("pos-y").value = String(active.yPct);
+          document.getElementById("val-x").textContent = `${active.xPct}%`;
+          document.getElementById("val-y").textContent = `${active.yPct}%`;
+
+          const sizeInput = document.getElementById("font-size");
+          if (isImg) {
+            document.getElementById("label-size").textContent = "이미지 너비";
+            sizeInput.min = "12";
+            sizeInput.max = "95";
+            sizeInput.value = String(active.imgScale || 36);
+            document.getElementById("val-size").textContent = `${active.imgScale || 36}%`;
+            document.getElementById("label-stroke").textContent = "테두리 두께";
+          } else {
+            document.getElementById("label-size").textContent = "제목 크기";
+            sizeInput.min = "20";
+            sizeInput.max = "115";
+            sizeInput.value = String(active.fontSize);
+            document.getElementById("val-size").textContent = `${active.fontSize}px`;
+            document.getElementById("label-stroke").textContent = "외곽선";
+          }
+
+          document.getElementById("stroke-width").value = String(active.strokeWidth);
+          document.getElementById("val-stroke").textContent = `${active.strokeWidth}px`;
+          document.getElementById("text-color").value = active.color;
+
+          const glowBtn = document.getElementById("btn-toggle-glow");
+          glowBtn.textContent = `네온글로우: ${active.glow ? "ON" : "OFF"}`;
+          glowBtn.classList.toggle("active", active.glow);
+          document.getElementById("tool-glow").classList.toggle("active", active.glow);
+          document.getElementById("tool-box").classList.toggle("active", active.boxStyle !== "none");
+
+          document.getElementById("status-zoom").textContent = `선택: [${getLayerDisplayName(active)}] (${active.xPct}%, ${active.yPct}%) · 배율: ${state.zoomPct}%`;
+        }
+
+        document.getElementById("tool-guides").classList.toggle("active", state.showGuides);
+
+        const dim = RATIOS[state.ratio];
+        document.getElementById("doc-tab-title").textContent = `card-project.psd @ ${state.zoomPct}% (${dim.label}, RGB/8)`;
+        document.getElementById("status-dim").textContent = `문서: ${dim.w} × ${dim.h} px | 72 ppi | RGB/8`;
+
+        document.getElementById("ruler-top").innerHTML = `<span>0</span><span>${Math.round(dim.w * 0.25)}</span><span>${Math.round(dim.w * 0.5)}</span><span>${Math.round(dim.w * 0.75)}</span><span>${dim.w}</span>`;
+        document.getElementById("ruler-left").innerHTML = `<span>0</span><span>${Math.round(dim.h * 0.25)}</span><span>${Math.round(dim.h * 0.5)}</span><span>${Math.round(dim.h * 0.75)}</span><span>${dim.h}</span>`;
+
+        canvas.style.transform = `scale(${state.zoomPct / 100})`;
+        renderLayerStackUI();
+      }
+
+      function validateAndDecodeImage(file, onSuccess) {
         if (!file) return;
         const allowedMimes = ["image/png", "image/jpeg"];
         if (!allowedMimes.includes(file.type)) {
-          setStatus(
-            `거부됨: 지원하지 않는 형식(${file.type || "알 수 없음"})입니다. PNG 또는 JPEG만 허용됩니다.`,
-            "err"
-          );
+          setStatus(`거부됨: 지원하지 않는 형식(${file.type || "알 수 없음"})입니다. PNG 또는 JPEG만 허용됩니다.`, "err");
           return;
         }
 
@@ -1574,13 +1757,7 @@
           const img = new Image();
           img.onload = function () {
             URL.revokeObjectURL(url);
-            state.uploadedImage = img;
-            state.uploadedName = file.name.slice(0, 16);
-            state.showBgLayer = true;
-            if (state.bgDim < 25) state.bgDim = 25;
-            syncControls();
-            renderCanvas(false);
-            setStatus(`레이어 로드 완료: ${isPng ? "PNG" : "JPEG"} (${img.naturalWidth}×${img.naturalHeight}px)`, "ok");
+            onSuccess(img, isPng ? "PNG" : "JPEG");
           };
           img.onerror = function () {
             URL.revokeObjectURL(url);
@@ -1591,127 +1768,286 @@
         reader.readAsArrayBuffer(file);
       }
 
-      let templates = [];
-
-      function isValidTemplateItem(item) {
-        if (!item || typeof item !== "object" || Array.isArray(item)) return false;
-        return (
-          typeof item.id === "string" &&
-          item.id.trim().length > 0 &&
-          typeof item.name === "string" &&
-          item.name.trim().length > 0 &&
-          typeof item.ratio === "string" &&
-          Boolean(RATIOS[item.ratio]) &&
-          typeof item.text === "string" &&
-          typeof item.color === "string" &&
-          /^#[0-9a-fA-F]{6}$/.test(item.color) &&
-          typeof item.xPct === "number" &&
-          item.xPct >= 0 &&
-          item.xPct <= 100 &&
-          typeof item.yPct === "number" &&
-          item.yPct >= 0 &&
-          item.yPct <= 100 &&
-          typeof item.fontSize === "number" &&
-          item.fontSize >= 12 &&
-          item.fontSize <= 200
-        );
-      }
-
-      function loadTemplates() {
-        try {
-          const raw = localStorage.getItem(TPL_STORAGE_KEY);
-          if (!raw) {
-            localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(DEFAULT_STARTER_TEMPLATES));
-            return DEFAULT_STARTER_TEMPLATES.slice();
-          }
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed.filter(isValidTemplateItem) : [];
-        } catch (_e) {
-          return DEFAULT_STARTER_TEMPLATES.slice();
-        }
-      }
-
-      function saveTemplates() {
-        try {
-          localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(templates));
-        } catch (_e) {}
-      }
-
-      function escapeHtml(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      }
-
-      function renderTemplateList() {
-        const list = document.getElementById("template-list");
-        document.getElementById("tpl-count").textContent = `${templates.length}개`;
-        list.innerHTML = "";
-        if (templates.length === 0) {
-          list.innerHTML = `<div style="color:var(--muted); font-size:11px; padding:4px;">저장된 템플릿이 없습니다.</div>`;
-          return;
-        }
-        templates.forEach((t) => {
-          const row = document.createElement("div");
-          row.className = "tpl-row";
-          row.dataset.tplId = t.id;
-          row.innerHTML = `
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${escapeHtml(t.name)}</strong> (${t.ratio})</span>
-            <span style="display:flex; gap:3px; flex-shrink:0;">
-              <button type="button" class="ps-btn" data-act="load">열기</button>
-              <button type="button" class="ps-btn" data-act="update">수정</button>
-              <button type="button" class="ps-btn ps-danger" data-act="delete">삭제</button>
-            </span>
-          `;
-          list.appendChild(row);
+      // 레이어 추가 버튼들
+      document.getElementById("btn-add-text-layer").addEventListener("click", () => {
+        const offset = (state.layers.length % 4) * 5;
+        const newLayer = createTextLayer({
+          badge: `LAYER #${state.layers.length + 1}`,
+          text: "새 헤드라인 문구",
+          subtext: "클릭 후 드래그하여 자유롭게 배치하세요",
+          xPct: 50,
+          yPct: Math.min(85, 32 + offset),
+          fontSize: 48,
+          color: "#f8fafc",
+          accentColor: "#00f5d4",
+          boxStyle: "glass"
         });
-      }
+        state.layers.push(newLayer);
+        state.selectedLayerId = newLayer.id;
+        syncControls();
+        renderCanvas(false);
+        setStatus("새 텍스트/카드 레이어가 최상단에 추가되었습니다.", "ok");
+      });
 
-      function importJsonString(raw) {
-        if (!raw || raw.trim() === "") {
-          setStatus("JSON 복원 실패: 데이터가 비어 있습니다.", "err");
+      document.getElementById("btn-add-sticker-layer").addEventListener("click", () => {
+        const samples = ["NEW RELEASE ★", "LIVE DEMO ▶", "VERIFIED · 2026", "HOTFIX APPLIED"];
+        const pick = samples[state.layers.length % samples.length];
+        const newLayer = createTextLayer({
+          badge: pick,
+          text: "",
+          subtext: "",
+          xPct: 50,
+          yPct: 16 + ((state.layers.length % 3) * 6),
+          fontSize: 36,
+          color: "#ffd166",
+          accentColor: "#ffd166",
+          strokeWidth: 0,
+          boxStyle: "none",
+          glow: true
+        });
+        state.layers.push(newLayer);
+        state.selectedLayerId = newLayer.id;
+        syncControls();
+        renderCanvas(false);
+        setStatus(`스티커 태그 레이어 [${pick}] 추가됨`, "ok");
+      });
+
+      document.getElementById("overlay-image-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        validateAndDecodeImage(file, (img, fmtLabel) => {
+          const newLayer = {
+            id: makeId("imglyr"),
+            type: "image",
+            name: file.name.slice(0, 16),
+            img,
+            visible: true,
+            badge: "",
+            text: "",
+            subtext: "",
+            xPct: 50,
+            yPct: 45,
+            textAlign: "center",
+            fontSize: 48,
+            imgScale: 36,
+            color: "#00f5d4",
+            accentColor: "#00f5d4",
+            strokeWidth: 0,
+            boxStyle: "none",
+            glow: false
+          };
+          state.layers.push(newLayer);
+          state.selectedLayerId = newLayer.id;
+          syncControls();
+          renderCanvas(false);
+          setStatus(`이미지 레이어 추가 완료: ${fmtLabel} (${img.naturalWidth}×${img.naturalHeight}px)`, "ok");
+        });
+        e.target.value = "";
+      });
+
+      // 레이어 스택 클릭 및 순서/복제/삭제 처리
+      document.getElementById("layer-stack").addEventListener("click", (e) => {
+        if (e.target.id === "eye-bg-layer") {
+          state.showBgLayer = !state.showBgLayer;
+          syncControls();
+          renderCanvas(false);
           return;
         }
-        let parsed;
-        try {
-          parsed = JSON.parse(raw);
-        } catch (_e) {
-          setStatus("JSON 구문 오류: 올바른 JSON 형식이 아닙니다. 기존 템플릿이 유지됩니다.", "err");
+
+        const row = e.target.closest(".layer-row[data-layer-id]");
+        if (!row) return;
+        const lyrId = row.dataset.layerId;
+        const idx = state.layers.findIndex((l) => l.id === lyrId);
+        if (idx === -1) return;
+
+        const actBtn = e.target.closest("[data-lact]");
+        if (!actBtn) {
+          state.selectedLayerId = lyrId;
+          syncControls();
+          renderCanvas(false);
           return;
         }
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          setStatus("JSON 구조 오류: 템플릿 배열([...]) 형식이어야 합니다.", "err");
-          return;
-        }
-        for (let i = 0; i < parsed.length; i++) {
-          if (!isValidTemplateItem(parsed[i])) {
-            setStatus(`JSON 필수 항목 누락 (${i + 1}번째 항목 검증 실패). 기존 템플릿이 유지됩니다.`, "err");
+
+        const act = actBtn.dataset.lact;
+        if (act === "eye") {
+          state.layers[idx].visible = !state.layers[idx].visible;
+        } else if (act === "up") {
+          if (idx < state.layers.length - 1) {
+            const tmp = state.layers[idx];
+            state.layers[idx] = state.layers[idx + 1];
+            state.layers[idx + 1] = tmp;
+          }
+        } else if (act === "down") {
+          if (idx > 0) {
+            const tmp = state.layers[idx];
+            state.layers[idx] = state.layers[idx - 1];
+            state.layers[idx - 1] = tmp;
+          }
+        } else if (act === "dup") {
+          const orig = state.layers[idx];
+          const copy = Object.assign({}, orig, {
+            id: makeId("lyr"),
+            xPct: Math.min(92, orig.xPct + 4),
+            yPct: Math.min(92, orig.yPct + 4)
+          });
+          delete copy._bounds;
+          state.layers.splice(idx + 1, 0, copy);
+          state.selectedLayerId = copy.id;
+          setStatus("레이어가 복제되었습니다.", "ok");
+        } else if (act === "del") {
+          if (state.layers.length <= 1) {
+            setStatus("최소 1개의 전경 레이어가 필요합니다.", "err");
             return;
           }
+          state.layers.splice(idx, 1);
+          if (state.selectedLayerId === lyrId) {
+            state.selectedLayerId = state.layers[state.layers.length - 1].id;
+          }
+          setStatus("레이어가 삭제되었습니다.", "ok");
         }
-        templates = parsed.map((item) => ({
-          id: item.id,
-          name: item.name,
-          ratio: item.ratio,
-          artId: item.artId || "cyber-grid",
-          badge: typeof item.badge === "string" ? item.badge : "",
-          text: item.text,
-          subtext: typeof item.subtext === "string" ? item.subtext : "",
-          xPct: item.xPct,
-          yPct: item.yPct,
-          textAlign: ["left", "center", "right"].includes(item.textAlign) ? item.textAlign : "center",
-          fontSize: item.fontSize,
-          color: item.color,
-          accentColor: /^#[0-9a-fA-F]{6}$/.test(item.accentColor || "") ? item.accentColor : "#00f5d4",
-          strokeWidth: typeof item.strokeWidth === "number" ? item.strokeWidth : 4,
-          boxStyle: ["glass", "hud", "accent", "none"].includes(item.boxStyle) ? item.boxStyle : "glass",
-          glow: typeof item.glow === "boolean" ? item.glow : true,
-          bgDim: typeof item.bgDim === "number" ? item.bgDim : 15
-        }));
-        saveTemplates();
-        renderTemplateList();
-        setStatus(`JSON 복원 완료: ${templates.length}개의 템플릿이 복원되었습니다.`, "ok");
-      }
 
-      // 이벤트 연결
+        syncControls();
+        renderCanvas(false);
+      });
+
+      // 속성 입력 이벤트 (현재 선택된 레이어 수정)
+      document.getElementById("badge-input").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.badge = e.target.value;
+        renderLayerStackUI();
+        renderCanvas(false);
+      });
+
+      document.getElementById("text-input").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.text = e.target.value;
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.getElementById("subtext-input").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.subtext = e.target.value;
+        renderCanvas(false);
+      });
+
+      document.getElementById("box-style-group").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-box]");
+        const lyr = getSelectedLayer();
+        if (!btn || !lyr) return;
+        lyr.boxStyle = btn.dataset.box;
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.querySelectorAll("[data-align-h]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lyr = getSelectedLayer();
+          if (!lyr) return;
+          const h = btn.dataset.alignH;
+          lyr.textAlign = h;
+          lyr.xPct = h === "left" ? 11 : h === "right" ? 89 : 50;
+          syncControls();
+          renderCanvas(false);
+        });
+      });
+
+      document.querySelectorAll("[data-align-v]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lyr = getSelectedLayer();
+          if (!lyr) return;
+          const v = btn.dataset.alignV;
+          lyr.yPct = v === "top" ? 18 : v === "bottom" ? 78 : 52;
+          syncControls();
+          renderCanvas(false);
+        });
+      });
+
+      document.getElementById("pos-x").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.xPct = Number(e.target.value);
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.getElementById("pos-y").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.yPct = Number(e.target.value);
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.getElementById("font-size").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        const val = Number(e.target.value);
+        if (lyr.type === "image") lyr.imgScale = val;
+        else lyr.fontSize = val;
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.getElementById("stroke-width").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.strokeWidth = Number(e.target.value);
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.getElementById("text-color").addEventListener("input", (e) => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.color = e.target.value;
+        if (lyr.color !== "#f8fafc") lyr.accentColor = lyr.color;
+        renderCanvas(false);
+      });
+
+      document.querySelectorAll(".swatch").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          const lyr = getSelectedLayer();
+          if (!lyr) return;
+          lyr.color = sw.dataset.color;
+          lyr.accentColor = lyr.color === "#f8fafc" ? "#00f5d4" : lyr.color;
+          document.getElementById("text-color").value = lyr.color;
+          renderCanvas(false);
+        });
+      });
+
+      function toggleGlow() {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.glow = !lyr.glow;
+        syncControls();
+        renderCanvas(false);
+      }
+      document.getElementById("btn-toggle-glow").addEventListener("click", toggleGlow);
+      document.getElementById("tool-glow").addEventListener("click", toggleGlow);
+
+      document.getElementById("tool-box").addEventListener("click", () => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        const order = ["glass", "hud", "accent", "none"];
+        lyr.boxStyle = order[(order.indexOf(lyr.boxStyle) + 1) % order.length];
+        syncControls();
+        renderCanvas(false);
+      });
+
+      document.getElementById("tool-center").addEventListener("click", () => {
+        const lyr = getSelectedLayer();
+        if (!lyr) return;
+        lyr.textAlign = "center";
+        lyr.xPct = 50;
+        lyr.yPct = 52;
+        syncControls();
+        renderCanvas(false);
+      });
+
+      // 배경 및 공통 컨트롤
       document.getElementById("ratio-group").addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-ratio]");
         if (!btn) return;
@@ -1721,7 +2057,16 @@
       });
 
       document.getElementById("image-input").addEventListener("change", (e) => {
-        handleImageFile(e.target.files && e.target.files[0]);
+        const file = e.target.files && e.target.files[0];
+        validateAndDecodeImage(file, (img, fmtLabel) => {
+          state.uploadedImage = img;
+          state.uploadedName = file.name.slice(0, 16);
+          state.showBgLayer = true;
+          if (state.bgDim < 25) state.bgDim = 25;
+          syncControls();
+          renderCanvas(false);
+          setStatus(`배경 이미지 로드 완료: ${fmtLabel} (${img.naturalWidth}×${img.naturalHeight}px)`, "ok");
+        });
         e.target.value = "";
       });
 
@@ -1759,109 +2104,14 @@
           if (!p) return;
           state.uploadedImage = null;
           state.showBgLayer = true;
-          state.showTextLayer = true;
-          Object.assign(state, p);
+          state.artId = p.artId;
+          state.bgDim = p.bgDim;
+          state.layers = cloneLayers(p.layers);
+          state.selectedLayerId = state.layers[0].id;
           syncControls();
           renderCanvas(false);
-          setStatus(`실전 프리셋 [${btn.textContent}] 적용됨`, "ok");
+          setStatus(`실전 프리셋 [${btn.textContent}] (${state.layers.length}개 전경 레이어) 적용됨`, "ok");
         });
-      });
-
-      document.getElementById("badge-input").addEventListener("input", (e) => {
-        state.badge = e.target.value;
-        renderCanvas(false);
-      });
-
-      document.getElementById("text-input").addEventListener("input", (e) => {
-        state.text = e.target.value;
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.getElementById("subtext-input").addEventListener("input", (e) => {
-        state.subtext = e.target.value;
-        renderCanvas(false);
-      });
-
-      document.getElementById("box-style-group").addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-box]");
-        if (!btn) return;
-        state.boxStyle = btn.dataset.box;
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.querySelectorAll("[data-align-h]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const h = btn.dataset.alignH;
-          state.textAlign = h;
-          state.xPct = h === "left" ? 11 : h === "right" ? 89 : 50;
-          syncControls();
-          renderCanvas(false);
-        });
-      });
-
-      document.querySelectorAll("[data-align-v]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const v = btn.dataset.alignV;
-          state.yPct = v === "top" ? 18 : v === "bottom" ? 78 : 52;
-          syncControls();
-          renderCanvas(false);
-        });
-      });
-
-      document.getElementById("pos-x").addEventListener("input", (e) => {
-        state.xPct = Number(e.target.value);
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.getElementById("pos-y").addEventListener("input", (e) => {
-        state.yPct = Number(e.target.value);
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.getElementById("font-size").addEventListener("input", (e) => {
-        state.fontSize = Number(e.target.value);
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.getElementById("stroke-width").addEventListener("input", (e) => {
-        state.strokeWidth = Number(e.target.value);
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.getElementById("text-color").addEventListener("input", (e) => {
-        state.color = e.target.value;
-        if (state.color !== "#f8fafc") state.accentColor = state.color;
-        renderCanvas(false);
-      });
-
-      document.querySelectorAll(".swatch").forEach((sw) => {
-        sw.addEventListener("click", () => {
-          state.color = sw.dataset.color;
-          state.accentColor = state.color === "#f8fafc" ? "#00f5d4" : state.color;
-          document.getElementById("text-color").value = state.color;
-          renderCanvas(false);
-        });
-      });
-
-      function toggleGlow() {
-        state.glow = !state.glow;
-        syncControls();
-        renderCanvas(false);
-      }
-      document.getElementById("btn-toggle-glow").addEventListener("click", toggleGlow);
-      document.getElementById("tool-glow").addEventListener("click", toggleGlow);
-
-      document.getElementById("tool-box").addEventListener("click", () => {
-        const order = ["glass", "hud", "accent", "none"];
-        state.boxStyle = order[(order.indexOf(state.boxStyle) + 1) % order.length];
-        syncControls();
-        renderCanvas(false);
       });
 
       function toggleGuides() {
@@ -1883,14 +2133,6 @@
         document.getElementById("text-input").focus();
       });
 
-      document.getElementById("tool-center").addEventListener("click", () => {
-        state.textAlign = "center";
-        state.xPct = 50;
-        state.yPct = 52;
-        syncControls();
-        renderCanvas(false);
-      });
-
       document.getElementById("tool-zoom-in").addEventListener("click", () => {
         state.zoomPct = Math.min(130, state.zoomPct + 10);
         syncControls();
@@ -1904,40 +2146,48 @@
         syncControls();
       });
 
-      document.getElementById("eye-text-layer").addEventListener("click", () => {
-        state.showTextLayer = !state.showTextLayer;
-        syncControls();
-        renderCanvas(false);
-      });
-
-      document.getElementById("eye-bg-layer").addEventListener("click", () => {
-        state.showBgLayer = !state.showBgLayer;
-        syncControls();
-        renderCanvas(false);
-      });
-
-      // 캔버스 직접 드래그 배치
-      function moveFromPointer(e) {
+      // 캔버스 클릭 시 히트 테스트로 상단 레이어 자동 선택 + 드래그
+      function getCanvasPoint(e) {
         const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const rx = ((e.clientX - rect.left) / rect.width) * 100;
-        const ry = ((e.clientY - rect.top) / rect.height) * 100;
-        state.xPct = Math.round(Math.max(6, Math.min(94, rx)));
-        state.yPct = Math.round(Math.max(10, Math.min(90, ry)));
+        if (!rect.width || !rect.height) return null;
+        const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        return { cx, cy };
+      }
+
+      function moveSelectedFromCanvasPoint(pt) {
+        const lyr = getSelectedLayer();
+        if (!lyr || !pt) return;
+        lyr.xPct = Math.round(Math.max(4, Math.min(96, (pt.cx / canvas.width) * 100)));
+        lyr.yPct = Math.round(Math.max(5, Math.min(95, (pt.cy / canvas.height) * 100)));
         syncControls();
         renderCanvas(false);
       }
 
       canvas.addEventListener("pointerdown", (e) => {
+        const pt = getCanvasPoint(e);
+        if (!pt) return;
+
+        // 최상단 레이어부터 히트 테스트
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const lyr = state.layers[i];
+          if (!lyr.visible || !lyr._bounds) continue;
+          const b = lyr._bounds;
+          if (pt.cx >= b.x && pt.cx <= b.x + b.w && pt.cy >= b.y && pt.cy <= b.y + b.h) {
+            state.selectedLayerId = lyr.id;
+            break;
+          }
+        }
+
         state.isDragging = true;
         canvas.classList.add("dragging");
         canvas.setPointerCapture(e.pointerId);
-        moveFromPointer(e);
+        moveSelectedFromCanvasPoint(pt);
       });
 
       canvas.addEventListener("pointermove", (e) => {
         if (!state.isDragging) return;
-        moveFromPointer(e);
+        moveSelectedFromCanvasPoint(getCanvasPoint(e));
       });
 
       function endDrag(e) {
@@ -1968,7 +2218,180 @@
       document.getElementById("menu-export-png").addEventListener("click", () => exportImage("png"));
       document.getElementById("btn-download-jpg").addEventListener("click", () => exportImage("jpeg"));
 
-      // 템플릿 CRUD
+      // 템플릿 CRUD 및 JSON 직렬화
+      let templates = [];
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function serializeLayersForStorage(layers) {
+        return layers
+          .filter((l) => l.type !== "image")
+          .map((l) => ({
+            id: l.id,
+            type: "text",
+            visible: l.visible !== false,
+            badge: l.badge || "",
+            text: l.text || "",
+            subtext: l.subtext || "",
+            xPct: l.xPct,
+            yPct: l.yPct,
+            textAlign: l.textAlign || "center",
+            fontSize: l.fontSize || 48,
+            color: l.color || "#f8fafc",
+            accentColor: l.accentColor || "#00f5d4",
+            strokeWidth: typeof l.strokeWidth === "number" ? l.strokeWidth : 4,
+            boxStyle: l.boxStyle || "glass",
+            glow: typeof l.glow === "boolean" ? l.glow : true
+          }));
+      }
+
+      function isValidTemplateItem(item) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+        if (typeof item.id !== "string" || !item.id.trim()) return false;
+        if (typeof item.name !== "string" || !item.name.trim()) return false;
+        if (typeof item.ratio !== "string" || !RATIOS[item.ratio]) return false;
+
+        if (Array.isArray(item.layers) && item.layers.length > 0) {
+          return item.layers.every(
+            (l) =>
+              l &&
+              typeof l === "object" &&
+              typeof l.xPct === "number" &&
+              typeof l.yPct === "number" &&
+              typeof l.color === "string" &&
+              /^#[0-9a-fA-F]{6}$/.test(l.color)
+          );
+        }
+
+        // 구버전 단일 레이어 JSON 하위 호환
+        return (
+          typeof item.text === "string" &&
+          typeof item.color === "string" &&
+          /^#[0-9a-fA-F]{6}$/.test(item.color) &&
+          typeof item.xPct === "number" &&
+          typeof item.yPct === "number"
+        );
+      }
+
+      function normalizeTemplate(item) {
+        const layers = Array.isArray(item.layers) && item.layers.length > 0
+          ? item.layers.map((l) => createTextLayer(l))
+          : [createTextLayer(item)];
+
+        return {
+          id: item.id,
+          name: item.name,
+          ratio: item.ratio,
+          artId: item.artId || "cyber-grid",
+          bgDim: typeof item.bgDim === "number" ? item.bgDim : 15,
+          layers
+        };
+      }
+
+      function getStarterTemplates() {
+        return [
+          {
+            id: "starter_multi_01",
+            name: "개발로그 멀티레이어 (기본)",
+            ratio: "1:1",
+            artId: "cyber-grid",
+            bgDim: 15,
+            layers: serializeLayersForStorage(PRESETS.devlog.layers)
+          },
+          {
+            id: "starter_multi_02",
+            name: "패치노트 상·하단 분리형",
+            ratio: "4:5",
+            artId: "dungeon-core",
+            bgDim: 10,
+            layers: serializeLayersForStorage(PRESETS.game.layers)
+          }
+        ];
+      }
+
+      function loadTemplates() {
+        try {
+          const raw = localStorage.getItem(TPL_STORAGE_KEY);
+          if (!raw) {
+            const init = getStarterTemplates();
+            localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(init));
+            return init.map(normalizeTemplate);
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.filter(isValidTemplateItem).map(normalizeTemplate) : [];
+        } catch (_e) {
+          return getStarterTemplates().map(normalizeTemplate);
+        }
+      }
+
+      function saveTemplates() {
+        try {
+          const serializable = templates.map((t) => ({
+            id: t.id,
+            name: t.name,
+            ratio: t.ratio,
+            artId: t.artId,
+            bgDim: t.bgDim,
+            layers: serializeLayersForStorage(t.layers)
+          }));
+          localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(serializable));
+        } catch (_e) {}
+      }
+
+      function renderTemplateList() {
+        const list = document.getElementById("template-list");
+        document.getElementById("tpl-count").textContent = `${templates.length}개`;
+        list.innerHTML = "";
+        if (templates.length === 0) {
+          list.innerHTML = `<div style="color:var(--muted); font-size:11px; padding:4px;">저장된 템플릿이 없습니다.</div>`;
+          return;
+        }
+        templates.forEach((t) => {
+          const row = document.createElement("div");
+          row.className = "tpl-row";
+          row.dataset.tplId = t.id;
+          row.innerHTML = `
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${escapeHtml(t.name)}</strong> (${t.ratio} · ${t.layers.length}L)</span>
+            <span style="display:flex; gap:3px; flex-shrink:0;">
+              <button type="button" class="ps-btn" data-act="load">열기</button>
+              <button type="button" class="ps-btn" data-act="update">수정</button>
+              <button type="button" class="ps-btn ps-danger" data-act="delete">삭제</button>
+            </span>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function importJsonString(raw) {
+        if (!raw || raw.trim() === "") {
+          setStatus("JSON 복원 실패: 데이터가 비어 있습니다.", "err");
+          return;
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (_e) {
+          setStatus("JSON 구문 오류: 올바른 JSON 형식이 아닙니다. 기존 템플릿이 유지됩니다.", "err");
+          return;
+        }
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          setStatus("JSON 구조 오류: 템플릿 배열([...]) 형식이어야 합니다.", "err");
+          return;
+        }
+        for (let i = 0; i < parsed.length; i++) {
+          if (!isValidTemplateItem(parsed[i])) {
+            setStatus(`JSON 필수 항목 누락 (${i + 1}번째 항목 검증 실패). 기존 템플릿이 유지됩니다.`, "err");
+            return;
+          }
+        }
+        templates = parsed.map(normalizeTemplate);
+        saveTemplates();
+        renderTemplateList();
+        setStatus(`JSON 복원 완료: ${templates.length}개의 템플릿이 복원되었습니다.`, "ok");
+      }
+
       document.getElementById("btn-create-tpl").addEventListener("click", () => {
         const input = document.getElementById("tpl-name-input");
         const name = input.value.trim();
@@ -1976,29 +2399,23 @@
           setStatus("템플릿 이름을 입력한 뒤 [+ 생성] 버튼을 누르세요.", "err");
           return;
         }
+        const savedLayers = serializeLayersForStorage(state.layers);
+        if (savedLayers.length === 0) {
+          setStatus("저장할 텍스트/스티커 레이어가 최소 1개 필요합니다.", "err");
+          return;
+        }
         templates.push({
-          id: "tpl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          id: makeId("tpl"),
           name,
           ratio: state.ratio,
           artId: state.artId,
-          badge: state.badge,
-          text: state.text,
-          subtext: state.subtext,
-          xPct: state.xPct,
-          yPct: state.yPct,
-          textAlign: state.textAlign,
-          fontSize: state.fontSize,
-          color: state.color,
-          accentColor: state.accentColor,
-          strokeWidth: state.strokeWidth,
-          boxStyle: state.boxStyle,
-          glow: state.glow,
-          bgDim: state.bgDim
+          bgDim: state.bgDim,
+          layers: savedLayers.map((l) => createTextLayer(l))
         });
         saveTemplates();
         renderTemplateList();
         input.value = "";
-        setStatus(`템플릿 [${name}] 저장 완료`, "ok");
+        setStatus(`멀티레이어 템플릿 [${name}] 저장 완료`, "ok");
       });
 
       document.getElementById("template-list").addEventListener("click", (e) => {
@@ -2013,45 +2430,29 @@
         if (act === "load") {
           state.uploadedImage = null;
           state.showBgLayer = true;
-          state.showTextLayer = true;
           state.ratio = target.ratio;
           state.artId = target.artId || "cyber-grid";
-          state.badge = target.badge || "";
-          state.text = target.text;
-          state.subtext = target.subtext || "";
-          state.xPct = target.xPct;
-          state.yPct = target.yPct;
-          state.textAlign = target.textAlign || "center";
-          state.fontSize = target.fontSize;
-          state.color = target.color;
-          state.accentColor = target.accentColor || "#00f5d4";
-          state.strokeWidth = typeof target.strokeWidth === "number" ? target.strokeWidth : 4;
-          state.boxStyle = target.boxStyle || "glass";
-          state.glow = typeof target.glow === "boolean" ? target.glow : true;
           state.bgDim = typeof target.bgDim === "number" ? target.bgDim : 15;
+          state.layers = cloneLayers(target.layers);
+          state.selectedLayerId = state.layers[0].id;
           syncControls();
           renderCanvas(false);
           setStatus(`템플릿 [${target.name}] 불러오기 완료`, "ok");
         } else if (act === "update") {
           const newName = document.getElementById("tpl-name-input").value.trim();
-          templates[idx] = Object.assign({}, target, {
+          const savedLayers = serializeLayersForStorage(state.layers);
+          if (savedLayers.length === 0) {
+            setStatus("수정 저장할 텍스트/스티커 레이어가 필요합니다.", "err");
+            return;
+          }
+          templates[idx] = {
+            id: target.id,
             name: newName || target.name,
             ratio: state.ratio,
             artId: state.artId,
-            badge: state.badge,
-            text: state.text,
-            subtext: state.subtext,
-            xPct: state.xPct,
-            yPct: state.yPct,
-            textAlign: state.textAlign,
-            fontSize: state.fontSize,
-            color: state.color,
-            accentColor: state.accentColor,
-            strokeWidth: state.strokeWidth,
-            boxStyle: state.boxStyle,
-            glow: state.glow,
-            bgDim: state.bgDim
-          });
+            bgDim: state.bgDim,
+            layers: savedLayers.map((l) => createTextLayer(l))
+          };
           document.getElementById("tpl-name-input").value = "";
           saveTemplates();
           renderTemplateList();
@@ -2066,7 +2467,15 @@
       });
 
       function exportJsonBackup() {
-        const jsonStr = JSON.stringify(templates, null, 2);
+        const serializable = templates.map((t) => ({
+          id: t.id,
+          name: t.name,
+          ratio: t.ratio,
+          artId: t.artId,
+          bgDim: t.bgDim,
+          layers: serializeLayersForStorage(t.layers)
+        }));
+        const jsonStr = JSON.stringify(serializable, null, 2);
         document.getElementById("json-input").value = jsonStr;
         const blob = new Blob([jsonStr], { type: "application/json" });
         const url = URL.createObjectURL(blob);
