@@ -41,7 +41,6 @@
       gap: 16px;
     }
 
-    /* 상단 내비게이션 바 */
     .topbar {
       background: #080e24;
       border: 1px solid var(--border);
@@ -107,7 +106,6 @@
     .toast.ok { border-color: var(--emerald); color: #a7f3d0; }
     .toast.err { border-color: var(--magenta); color: #fbcfe8; background: rgba(255, 42, 133, 0.16); }
 
-    /* 섹션 공통 카드 */
     .section-box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -184,13 +182,6 @@
       color: #fbcfe8;
     }
 
-    button.active-tab {
-      background: rgba(0, 245, 212, 0.18);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    /* 3개 공개 신호 요약 그리드 */
     .signal-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -308,7 +299,6 @@
       color: #fbcfe8;
     }
 
-    /* 3단 대조 및 일별 테이블 */
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -802,8 +792,19 @@
       }
 
       /* =====================================================================
-       * 2. 공개 동적 데이터 소스 3종 정의 (무키 HTTPS API)
+       * 2. 공개 동적 데이터 소스 3종 정의 (무키 · CORS 전면 허용 HTTPS API)
        * ===================================================================== */
+      function parseErApiSourceTime(raw) {
+        if (typeof raw.time_last_update_unix === "number" && Number.isFinite(raw.time_last_update_unix)) {
+          return new Date(raw.time_last_update_unix * 1000).toISOString();
+        }
+        if (typeof raw.time_last_update_utc === "string") {
+          const parsed = new Date(raw.time_last_update_utc);
+          if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+        }
+        return null;
+      }
+
       const LIVE_SIGNALS = [
         {
           signal_id: "daegu-temp",
@@ -836,20 +837,19 @@
           signal_id: "usd-krw",
           title_ko: "원/달러 환율 (1 USD)",
           unit: "KRW",
-          source_name: "Frankfurter FX API (USD/KRW)",
-          source_url: "https://api.frankfurter.app/latest?from=USD&to=KRW",
+          source_name: "ExchangeRate-API Open Access (USD/KRW)",
+          source_url: "https://open.er-api.com/v6/latest/USD",
           parse(raw, fetchedAt) {
-            if (!raw || typeof raw !== "object" || !raw.rates || typeof raw.rates.KRW !== "number") {
-              throw new TypeError("Frankfurter USD/KRW schema mismatch");
+            if (!raw || typeof raw !== "object" || raw.result !== "success" || !raw.rates || typeof raw.rates.KRW !== "number") {
+              throw new TypeError("ExchangeRate-API USD/KRW schema mismatch");
             }
-            const sourceTime = typeof raw.date === "string" ? `${raw.date}T16:00:00Z` : null;
             return {
               signal_id: "usd-krw",
               normalized_value: raw.rates.KRW,
               unit: "KRW",
-              source_name: "Frankfurter FX API (USD/KRW)",
+              source_name: "ExchangeRate-API Open Access (USD/KRW)",
               source_url: this.source_url,
-              source_time: sourceTime,
+              source_time: parseErApiSourceTime(raw),
               fetched_at: fetchedAt,
               record_timezone: "Asia/Seoul",
               record_date: kstDate(fetchedAt)
@@ -860,20 +860,19 @@
           signal_id: "jpy-krw",
           title_ko: "원/엔화 환율 (1 JPY)",
           unit: "KRW",
-          source_name: "Frankfurter FX API (JPY/KRW)",
-          source_url: "https://api.frankfurter.app/latest?from=JPY&to=KRW",
+          source_name: "ExchangeRate-API Open Access (JPY/KRW)",
+          source_url: "https://open.er-api.com/v6/latest/JPY",
           parse(raw, fetchedAt) {
-            if (!raw || typeof raw !== "object" || !raw.rates || typeof raw.rates.KRW !== "number") {
-              throw new TypeError("Frankfurter JPY/KRW schema mismatch");
+            if (!raw || typeof raw !== "object" || raw.result !== "success" || !raw.rates || typeof raw.rates.KRW !== "number") {
+              throw new TypeError("ExchangeRate-API JPY/KRW schema mismatch");
             }
-            const sourceTime = typeof raw.date === "string" ? `${raw.date}T16:00:00Z` : null;
             return {
               signal_id: "jpy-krw",
               normalized_value: raw.rates.KRW,
               unit: "KRW",
-              source_name: "Frankfurter FX API (JPY/KRW)",
+              source_name: "ExchangeRate-API Open Access (JPY/KRW)",
               source_url: this.source_url,
-              source_time: sourceTime,
+              source_time: parseErApiSourceTime(raw),
               fetched_at: fetchedAt,
               record_timezone: "Asia/Seoul",
               record_date: kstDate(fetchedAt)
@@ -922,7 +921,6 @@
       }
 
       async function hydrateLiveRecords() {
-        // 1) localStorage 복원
         try {
           const cached = JSON.parse(localStorage.getItem(LIVE_STORAGE_KEY) || "null");
           if (cached && typeof cached === "object") {
@@ -934,7 +932,6 @@
           }
         } catch (_e) {}
 
-        // 2) 저장소 커밋 파일(./data/live-records.json) 로드 (시크릿 창 심사 시 2일 기록 자동 표시)
         try {
           const res = await fetch("./data/live-records.json", { cache: "no-store" });
           if (res.ok) {
@@ -971,8 +968,7 @@
         try {
           const response = await fetch(sigDef.source_url, {
             method: "GET",
-            signal: controller.signal,
-            headers: { Accept: "application/json" }
+            signal: controller.signal
           });
           clearTimeout(timer);
 
@@ -1091,7 +1087,6 @@
           grid.appendChild(card);
         });
 
-        // 선택 신호 3단 대조표 업데이트
         const selState = liveStore[selectedLiveId];
         document.getElementById("selected-signal-label").textContent = selectedLiveId;
         document.getElementById("live-raw-pre").textContent = liveRawResponses[selectedLiveId]
@@ -1119,7 +1114,6 @@
           : {};
         document.getElementById("live-display-pre").textContent = JSON.stringify(displaySummary, null, 2);
 
-        // 일별 누적 테이블 업데이트
         const tbody = document.getElementById("live-daily-tbody");
         tbody.innerHTML = "";
         let totalRows = 0;
@@ -1439,14 +1433,13 @@
         setToast("시퀀스 B 완료: TIMEOUT(stale/105) → RECOVER-D2(fresh/none, 행 2건, 값 120)", "ok");
       });
 
-      // 카드 4: 합성 시계(Mock Clock) KST 자정 경계 3+1 테스트 (T04-C20, T04-C21)
       document.getElementById("btn-macro-clock").addEventListener("click", () => {
         evalState = resetEvaluationState();
         const mockRuns = [
-          { fetched_at: "2026-08-24T00:30:00.000Z", val: 50 }, // 2026-08-24 09:30 KST
-          { fetched_at: "2026-08-24T06:00:00.000Z", val: 52 }, // 2026-08-24 15:00 KST
-          { fetched_at: "2026-08-24T14:55:00.000Z", val: 55 }, // 2026-08-24 23:55 KST (자정 5분 전 -> 여전히 08-24!)
-          { fetched_at: "2026-08-24T15:05:00.000Z", val: 61 }  // 2026-08-25 00:05 KST (자정 5분 후 -> 08-25 신규 행!)
+          { fetched_at: "2026-08-24T00:30:00.000Z", val: 50 },
+          { fetched_at: "2026-08-24T06:00:00.000Z", val: 52 },
+          { fetched_at: "2026-08-24T14:55:00.000Z", val: 55 },
+          { fetched_at: "2026-08-24T15:05:00.000Z", val: 61 }
         ];
         mockRuns.forEach((m, i) => {
           const reading = {
@@ -1484,7 +1477,6 @@
         setToast(`공식 ZIP Fixture JSON ${loaded}건 로드 완료 · 버튼으로 즉시 재생 가능합니다.`, loaded > 0 ? "ok" : "err");
       });
 
-      // 초기 부팅
       renderEvalSandbox();
       hydrateLiveRecords();
     })();
