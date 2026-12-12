@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALEPH T04 · 오늘의 진짜 정보판 (데이터가 안 올 때)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #060a18;
+      --panel: #0d1530;
+      --subpanel: #131f45;
+      --card: #091026;
+      --cyan: #00f5d4;
+      --magenta: #ff2a85;
+      --gold: #ffd166;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #283b75;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 상단 내비게이션 바 */
+    .topbar {
+      background: #080e24;
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--cyan);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pro {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #040712;
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .toast {
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .toast.ok { border-color: var(--emerald); color: #a7f3d0; }
+    .toast.err { border-color: var(--magenta); color: #fbcfe8; background: rgba(255, 42, 133, 0.16); }
+
+    /* 섹션 공통 카드 */
+    .section-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button, .file-label {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--subpanel);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button:hover, .file-label:hover {
+      border-color: var(--cyan);
+      background: #1b2c61;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      color: #040712;
+      border-color: var(--cyan);
+      font-weight: 900;
+    }
+
+    button.primary:hover { background: #67e8f9; }
+
+    button.gold-btn {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    button.danger {
+      border-color: var(--magenta);
+      color: #fbcfe8;
+    }
+
+    button.active-tab {
+      background: rgba(0, 245, 212, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* 3개 공개 신호 요약 그리드 */
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .signal-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .signal-card:hover { border-color: #4f6ec4; }
+    .signal-card.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.15);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sig-id {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .pill-fresh {
+      color: #a7f3d0;
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+    }
+
+    .pill-stale {
+      color: #fbcfe8;
+      border-color: var(--magenta);
+      background: rgba(255, 42, 133, 0.18);
+    }
+
+    .pill-empty {
+      color: var(--muted);
+      border-color: var(--border);
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .metric-val {
+      font-size: 28px;
+      font-weight: 900;
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .delta-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--subpanel);
+      color: var(--gold);
+      align-self: flex-start;
+    }
+
+    .meta-list {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      word-break: break-all;
+    }
+
+    .meta-list strong { color: #cbd5e1; }
+
+    .stale-banner {
+      background: rgba(255, 42, 133, 0.14);
+      border: 1px solid var(--magenta);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #fbcfe8;
+    }
+
+    /* 3단 대조 및 일별 테이블 */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .code-box {
+      background: #040712;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .code-box-title {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #060b1d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+      word-break: break-all;
+    }
+
+    th {
+      background: #0b1433;
+      color: var(--gold);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+    }
+
+    .mono { font-family: ui-monospace, monospace; }
+
+    .fixture-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #080e24;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .eval-summary {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .signal-grid, .compare-grid, .eval-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-pro">T04 · LIVE MONITOR</span>
+        <strong>오늘의 진짜 정보판 — 데이터가 안 올 때</strong>
+        <span class="mono" style="color: var(--muted); font-size: 11.5px;">기준 시간대: Asia/Seoul (KST, UTC+09:00)</span>
+      </div>
+      <nav class="nav-links" aria-label="프로젝트 이동">
+        <a href="./index.html">과제 1: 자기소개</a>
+        <a href="./game.html">과제 2: 게임</a>
+        <a href="./editor.html">과제 3: 카드스튜디오</a>
+        <a href="./board.html" class="active">과제 4: 정보판</a>
+      </nav>
+      <div class="toast" id="status-toast" role="status" aria-live="polite">
+        초기화 완료 · 공개 데이터 조회 및 합성 재현 준비됨
+      </div>
+    </header>
+
+    <!-- =========================================================
+         SECTION 1: 실제 공개 동적 데이터 모니터링 (LIVE BOARD)
+         ========================================================= -->
+    <section class="section-box" aria-labelledby="live-board-title">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" id="live-board-title">1. 실제 공개 동적 데이터 모니터링 (대구 기온 · 원/달러 · 원/엔화)</h1>
+          <div style="color: var(--muted); font-size: 12px;">
+            비밀키 없는 공개 HTTPS API 직접 호출 · 동일 <span class="mono">signal_id + record_date(Asia/Seoul)</span> 원자적 갱신 · 오류 시 마지막 정상값(<span class="mono">stale</span>) 보존
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="primary" id="btn-fetch-all-live">🔄 전체 3종 실제 데이터 지금 조회</button>
+          <button type="button" class="gold-btn" id="btn-export-live-json">💾 data/live-records.json 내보내기</button>
+        </div>
+      </div>
+
+      <!-- 3개 신호 카드 -->
+      <div class="signal-grid" id="live-cards-grid"></div>
+
+      <!-- 선택된 신호의 원자료 · 저장값 · 화면 표시값 3단 대조 (T04-C10, T04-C23) -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
+        <strong style="color: var(--cyan);">🔍 선택 신호 검증 대조표: <span id="selected-signal-label" class="mono">daegu-temp</span></strong>
+        <div class="btn-group">
+          <button type="button" id="btn-fetch-selected-live">단일 신호 재조회 (Retry)</button>
+          <button type="button" class="danger" id="btn-sim-live-fallback">실제 화면 폴백 동작 미리보기 (오류 시뮬레이션)</button>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="code-box">
+          <div class="code-box-title">① 원본 API 응답 (Raw Response)</div>
+          <pre id="live-raw-pre">아직 이번 세션에서 조회한 원본 응답이 없습니다. [전체 3종 실제 데이터 지금 조회]를 눌러 실행하세요.</pre>
+        </div>
+        <div class="code-box">
+          <div class="code-box-title">② 정규화 저장값 (normalized-reading.schema.json)</div>
+          <pre id="live-norm-pre">{}</pre>
+        </div>
+        <div class="code-box">
+          <div class="code-box-title">③ 화면 표시값 & 전일 대비 재계산 대조</div>
+          <pre id="live-display-pre">{}</pre>
+        </div>
+      </div>
+
+      <!-- 일별 기록 테이블 (T04-C20 ~ T04-C24) -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+          <strong style="color: var(--gold);">📅 일별 누적 기록 테이블 (<span class="mono">Asia/Seoul</span> 날짜 기준 · 동일 날짜 중복 방지)</strong>
+          <span class="mono" style="color: var(--muted); font-size: 11.5px;" id="live-row-summary">총 0건 보존됨</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>signal_id</th>
+                <th>record_date (KST)</th>
+                <th>normalized_value</th>
+                <th>unit</th>
+                <th>source_time (출처 시각)</th>
+                <th>last_fetched_at (조회 시각)</th>
+                <th>source_url (출처 URL)</th>
+                <th>전일 대비 변화 재계산</th>
+              </tr>
+            </thead>
+            <tbody id="live-daily-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: 합성 테스트 & 5대 실패 유형 재현기 (SANDBOX)
+         ========================================================= -->
+    <section class="section-box" aria-labelledby="sandbox-title">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="sandbox-title">2. 합성 테스트 & 5대 실패 유형·복구 재현기 (<span class="mono">aleph-t04-real-information-board-public-contract-v2</span>)</h2>
+          <div style="color: var(--muted); font-size: 12px;">
+            실제 KST 2일 기록과 완전히 격리된 평가 샌드박스 · <span class="mono">adapter-reset.example.js</span> 동일 상태 전이 계약 적용
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btn-macro-normal">▶ 시퀀스 A: 정상 일별 중복/익일 (D1-A→D1-B→D2)</button>
+          <button type="button" id="btn-macro-recover">▶ 시퀀스 B: 타임아웃 후 복구 (D1-A→D1-B→TIMEOUT→RECOVER-D2)</button>
+          <button type="button" id="btn-macro-clock">▶ 시퀀스 C: KST 자정 경계 합성 시계 (3회+1회)</button>
+          <label class="file-label" title="공식 ZIP의 fixtures/*.json 파일을 직접 선택해 실행">
+            📂 ZIP Fixture JSON 불러오기
+            <input type="file" id="fixture-file-input" accept=".json,application/json" multiple hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- 개별 Fixture 버튼 바 -->
+      <div class="fixture-bar">
+        <button type="button" class="danger" id="btn-eval-reset">0. Reset (합성 초기화)</button>
+        <button type="button" data-fid="T04-NORMAL-D1-A">1. NORMAL-D1-A (100)</button>
+        <button type="button" data-fid="T04-NORMAL-D1-B">2. NORMAL-D1-B (105·동일일)</button>
+        <button type="button" data-fid="T04-NORMAL-D2">3. NORMAL-D2 (120·익일)</button>
+        <button type="button" class="gold-btn" data-fid="T04-TIMEOUT">4. TIMEOUT (지연)</button>
+        <button type="button" class="gold-btn" data-fid="T04-AUTH-401">5. AUTH-401 (거부)</button>
+        <button type="button" class="gold-btn" data-fid="T04-RATE-429">6. RATE-429 (호출제한)</button>
+        <button type="button" class="gold-btn" data-fid="T04-OFFLINE">7. OFFLINE (오프라인)</button>
+        <button type="button" class="gold-btn" data-fid="T04-SCHEMA-BREAK">8. SCHEMA-BREAK (형식변경)</button>
+        <button type="button" class="primary" data-fid="T04-RECOVER-D2">9. RECOVER-D2 (재시도 복구)</button>
+      </div>
+
+      <div class="eval-summary">
+        <div class="code-box">
+          <div class="code-box-title">합성 평가 현재 상태 & 장애 안내 카드</div>
+          <div id="eval-visual-card" style="display:flex; flex-direction:column; gap:8px; padding:4px 0;"></div>
+          <div class="code-box-title" style="margin-top:6px;">합성 일별 저장 행 (<span class="mono">daily_readings</span>)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>record_id</th>
+                <th>record_date</th>
+                <th>value</th>
+                <th>unit</th>
+                <th>last_fetched_at</th>
+              </tr>
+            </thead>
+            <tbody id="eval-daily-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-title">합성 어댑터 상태 JSON (<span class="mono">aleph-t04-evaluation-state-v1</span>)</div>
+          <pre id="eval-state-pre" style="max-height: 290px;"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * 1. ALEPH T04 정본 계약 및 정규화/상태 전이 엔진 (adapter-reset.example.js 동일)
+       * ===================================================================== */
+      const NORMALIZED_KEYS = Object.freeze([
+        "signal_id",
+        "normalized_value",
+        "unit",
+        "source_name",
+        "source_url",
+        "source_time",
+        "fetched_at",
+        "record_timezone",
+        "record_date"
+      ]);
+
+      const ERROR_CODES = Object.freeze([
+        "timeout",
+        "auth",
+        "rate_limit",
+        "offline",
+        "schema_error"
+      ]);
+
+      const ERROR_GUIDES = {
+        timeout: {
+          title: "외부 응답 지연 (timeout)",
+          desc: "지정된 제한 시간 내에 외부 데이터 소스에서 응답이 도착하지 않았습니다.",
+          action: "네트워크 상태를 확인한 뒤 [단일 신호 재조회 (Retry)] 버튼을 눌러 다시 시도하세요."
+        },
+        auth: {
+          title: "외부 데이터 소스 인증 거부 (auth · HTTP 401/403)",
+          desc: "외부 원천 API 서버가 요청 권한을 거부했습니다. (본 대시보드는 로그인 없이 열람 가능합니다.)",
+          action: "외부 API 정책 또는 엔드포인트 접근 허용 상태를 점검한 뒤 재시도하세요."
+        },
+        rate_limit: {
+          title: "외부 호출 제한 초과 (rate_limit · HTTP 429)",
+          desc: "단시간에 너무 많은 요청이 전송되어 외부 원천 서버가 일시적으로 호출을 제한했습니다.",
+          action: "잠시 대기(Retry-After 경과 후)한 뒤 다시 조회를 실행하세요."
+        },
+        offline: {
+          title: "네트워크 오프라인 (offline)",
+          desc: "현재 브라우저가 네트워크에 연결되어 있지 않아 외부 서버에 도달할 수 없습니다.",
+          action: "인터넷 연결(Wi-Fi/유선망)을 복구한 뒤 재조회 버튼을 클릭하세요."
+        },
+        schema_error: {
+          title: "응답 형식(스키마) 불일치 (schema_error)",
+          desc: "외부 API 응답 구조가 바뀌었거나 필수 숫자/시각 필드가 누락되어 정규화 검증을 통과하지 못했습니다.",
+          action: "원본 응답 패널에서 변경된 필드 구조를 확인하고 파서 매핑을 점검하세요."
+        }
+      };
+
+      function clone(v) {
+        return JSON.parse(JSON.stringify(v));
+      }
+
+      function kstDate(isoString) {
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) {
+          throw new TypeError("fetched_at must be a valid ISO-8601 date-time");
+        }
+        const parts = new Intl.DateTimeFormat("en", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(date);
+        const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        return `${byType.year}-${byType.month}-${byType.day}`;
+      }
+
+      function formatKstFull(isoString) {
+        if (!isoString) return "-";
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return String(isoString);
+        const parts = new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(d);
+        const m = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        return `${m.year}-${m.month}-${m.day} ${m.hour}:${m.minute}:${m.second} KST`;
+      }
+
+      function validateNormalizedReading(reading) {
+        if (!reading || typeof reading !== "object" || Array.isArray(reading)) {
+          throw new TypeError("normalized reading must be an object");
+        }
+        const actualKeys = Object.keys(reading).sort();
+        const expectedKeys = [...NORMALIZED_KEYS].sort();
+        if (actualKeys.length !== expectedKeys.length || actualKeys.some((k, i) => k !== expectedKeys[i])) {
+          throw new TypeError(`normalized reading keys must be exactly: ${NORMALIZED_KEYS.join(", ")}`);
+        }
+        if (!/^[a-z0-9][a-z0-9._-]*$/.test(reading.signal_id) || reading.signal_id.length > 100) {
+          throw new TypeError("signal_id is invalid");
+        }
+        if (typeof reading.normalized_value !== "number" || !Number.isFinite(reading.normalized_value)) {
+          throw new TypeError("normalized_value must be a finite number");
+        }
+        for (const field of ["unit", "source_name"]) {
+          if (typeof reading[field] !== "string" || reading[field].trim() === "") {
+            throw new TypeError(`${field} must be a non-empty string`);
+          }
+        }
+        let sourceUrl;
+        try {
+          sourceUrl = new URL(reading.source_url);
+        } catch {
+          throw new TypeError("source_url must be an absolute URL");
+        }
+        if (sourceUrl.protocol !== "https:") {
+          throw new TypeError("source_url must use HTTPS");
+        }
+        if (reading.source_time !== null && Number.isNaN(new Date(reading.source_time).getTime())) {
+          throw new TypeError("source_time must be a valid date-time or null");
+        }
+        if (Number.isNaN(new Date(reading.fetched_at).getTime())) {
+          throw new TypeError("fetched_at must be a valid date-time");
+        }
+        if (reading.record_timezone !== "Asia/Seoul") {
+          throw new TypeError("record_timezone must be Asia/Seoul");
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(reading.record_date) || reading.record_date !== kstDate(reading.fetched_at)) {
+          throw new TypeError("record_date must be the Asia/Seoul date derived from fetched_at");
+        }
+        return true;
+      }
+
+      function resetEvaluationState() {
+        return {
+          schema_version: "aleph-t04-evaluation-state-v1",
+          daily_readings: [],
+          current_reading: null,
+          status: null,
+          last_delta: null,
+          last_comparison: {
+            state: "insufficient",
+            direction: null,
+            magnitude: null,
+            unit: null
+          },
+          last_run: null,
+          sequence: 0
+        };
+      }
+
+      function recordIdFor(reading, prefix = "live") {
+        return `${prefix}-${reading.signal_id}-${reading.record_date}`;
+      }
+
+      function comparisonFor(rows, current) {
+        const previous = rows
+          .filter((row) => row.signal_id === current.signal_id && row.record_date < current.record_date)
+          .sort((a, b) => b.record_date.localeCompare(a.record_date))[0];
+        if (!previous) {
+          return { state: "insufficient", direction: null, magnitude: null, unit: null, previous_value: null, previous_date: null };
+        }
+        if (previous.unit !== current.unit) {
+          return { state: "unit_mismatch", direction: null, magnitude: null, unit: null, previous_value: previous.normalized_value, previous_date: previous.record_date };
+        }
+        const signed = Number((current.normalized_value - previous.normalized_value).toFixed(6));
+        return {
+          state: "comparable",
+          direction: signed > 0 ? "increase" : signed < 0 ? "decrease" : "unchanged",
+          magnitude: Math.abs(signed),
+          signed,
+          unit: current.unit,
+          previous_value: previous.normalized_value,
+          previous_date: previous.record_date
+        };
+      }
+
+      function applySuccessfulReading(inputState, reading, runMeta = {}, idPrefix = "demo") {
+        validateNormalizedReading(reading);
+        const state = clone(inputState);
+        const existingIndex = state.daily_readings.findIndex(
+          (row) => row.signal_id === reading.signal_id && row.record_date === reading.record_date
+        );
+        const existing = existingIndex >= 0 ? state.daily_readings[existingIndex] : null;
+        const row = {
+          record_id: existing ? existing.record_id : recordIdFor(reading, idPrefix),
+          signal_id: reading.signal_id,
+          record_date: reading.record_date,
+          normalized_value: reading.normalized_value,
+          unit: reading.unit,
+          first_fetched_at: existing ? existing.first_fetched_at : reading.fetched_at,
+          last_fetched_at: reading.fetched_at,
+          reading: clone(reading)
+        };
+
+        if (existingIndex >= 0) state.daily_readings[existingIndex] = row;
+        else state.daily_readings.push(row);
+        state.daily_readings.sort((a, b) => a.record_date.localeCompare(b.record_date));
+
+        state.current_reading = clone(reading);
+        state.status = { freshness: "fresh", error_code: "none" };
+        state.last_comparison = comparisonFor(state.daily_readings, row);
+        state.last_delta = state.last_comparison.magnitude;
+        state.sequence = (state.sequence || 0) + 1;
+        state.last_run = {
+          fixture_id: runMeta.fixture_id || null,
+          virtual_now: runMeta.virtual_now || reading.fetched_at,
+          outcome: "success",
+          error_code: "none",
+          retry_after_seconds: null
+        };
+        return state;
+      }
+
+      function applyError(inputState, errorCode, runMeta = {}) {
+        if (!ERROR_CODES.includes(errorCode)) {
+          throw new TypeError(`unsupported error code: ${errorCode}`);
+        }
+        const state = clone(inputState);
+        state.status = { freshness: "stale", error_code: errorCode };
+        state.sequence = (state.sequence || 0) + 1;
+        state.last_run = {
+          fixture_id: runMeta.fixture_id || null,
+          virtual_now: runMeta.virtual_now || null,
+          outcome: "error",
+          error_code: errorCode,
+          retry_after_seconds: runMeta.retry_after_seconds ?? null
+        };
+        return state;
+      }
+
+      function runFixture(inputState, fixture) {
+        const headers = (fixture.transport && fixture.transport.headers) || {};
+        const meta = {
+          fixture_id: fixture.fixture_id,
+          virtual_now: fixture.virtual_now,
+          retry_after_seconds: headers["retry-after"] ? Number(headers["retry-after"]) : null
+        };
+
+        if (fixture.transport.mode === "timeout") return applyError(inputState, "timeout", meta);
+        if (fixture.transport.mode === "offline") return applyError(inputState, "offline", meta);
+        if (fixture.transport.status === 401 || fixture.transport.status === 403) {
+          return applyError(inputState, "auth", meta);
+        }
+        if (fixture.transport.status === 429) return applyError(inputState, "rate_limit", meta);
+        if (fixture.transport.status >= 200 && fixture.transport.status < 300) {
+          try {
+            return applySuccessfulReading(inputState, fixture.payload, meta, "demo");
+          } catch {
+            return applyError(inputState, "schema_error", meta);
+          }
+        }
+        return applyError(inputState, "schema_error", meta);
+      }
+
+      /* =====================================================================
+       * 2. 공개 동적 데이터 소스 3종 정의 (무키 HTTPS API)
+       * ===================================================================== */
+      const LIVE_SIGNALS = [
+        {
+          signal_id: "daegu-temp",
+          title_ko: "대구 실시간 기온",
+          unit: "°C",
+          source_name: "Open-Meteo Weather API (Daegu)",
+          source_url: "https://api.open-meteo.com/v1/forecast?latitude=35.8714&longitude=128.6014&current=temperature_2m&timezone=Asia%2FSeoul",
+          parse(raw, fetchedAt) {
+            if (!raw || typeof raw !== "object" || !raw.current || typeof raw.current.temperature_2m !== "number") {
+              throw new TypeError("Open-Meteo schema mismatch");
+            }
+            let sourceTime = null;
+            if (typeof raw.current.time === "string") {
+              sourceTime = raw.current.time.length === 16 ? `${raw.current.time}:00+09:00` : raw.current.time;
+            }
+            return {
+              signal_id: "daegu-temp",
+              normalized_value: raw.current.temperature_2m,
+              unit: "°C",
+              source_name: "Open-Meteo Weather API (Daegu)",
+              source_url: this.source_url,
+              source_time: sourceTime,
+              fetched_at: fetchedAt,
+              record_timezone: "Asia/Seoul",
+              record_date: kstDate(fetchedAt)
+            };
+          }
+        },
+        {
+          signal_id: "usd-krw",
+          title_ko: "원/달러 환율 (1 USD)",
+          unit: "KRW",
+          source_name: "Frankfurter FX API (USD/KRW)",
+          source_url: "https://api.frankfurter.app/latest?from=USD&to=KRW",
+          parse(raw, fetchedAt) {
+            if (!raw || typeof raw !== "object" || !raw.rates || typeof raw.rates.KRW !== "number") {
+              throw new TypeError("Frankfurter USD/KRW schema mismatch");
+            }
+            const sourceTime = typeof raw.date === "string" ? `${raw.date}T16:00:00Z` : null;
+            return {
+              signal_id: "usd-krw",
+              normalized_value: raw.rates.KRW,
+              unit: "KRW",
+              source_name: "Frankfurter FX API (USD/KRW)",
+              source_url: this.source_url,
+              source_time: sourceTime,
+              fetched_at: fetchedAt,
+              record_timezone: "Asia/Seoul",
+              record_date: kstDate(fetchedAt)
+            };
+          }
+        },
+        {
+          signal_id: "jpy-krw",
+          title_ko: "원/엔화 환율 (1 JPY)",
+          unit: "KRW",
+          source_name: "Frankfurter FX API (JPY/KRW)",
+          source_url: "https://api.frankfurter.app/latest?from=JPY&to=KRW",
+          parse(raw, fetchedAt) {
+            if (!raw || typeof raw !== "object" || !raw.rates || typeof raw.rates.KRW !== "number") {
+              throw new TypeError("Frankfurter JPY/KRW schema mismatch");
+            }
+            const sourceTime = typeof raw.date === "string" ? `${raw.date}T16:00:00Z` : null;
+            return {
+              signal_id: "jpy-krw",
+              normalized_value: raw.rates.KRW,
+              unit: "KRW",
+              source_name: "Frankfurter FX API (JPY/KRW)",
+              source_url: this.source_url,
+              source_time: sourceTime,
+              fetched_at: fetchedAt,
+              record_timezone: "Asia/Seoul",
+              record_date: kstDate(fetchedAt)
+            };
+          }
+        }
+      ];
+
+      const LIVE_STORAGE_KEY = "aleph_t04_live_signals_v1";
+      let selectedLiveId = "daegu-temp";
+      const liveStore = {};
+      const liveRawResponses = {};
+
+      LIVE_SIGNALS.forEach((sig) => {
+        liveStore[sig.signal_id] = resetEvaluationState();
+      });
+
+      const toastEl = document.getElementById("status-toast");
+      function setToast(msg, type) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("ok", "err");
+        if (type === "ok") toastEl.classList.add("ok");
+        if (type === "err") toastEl.classList.add("err");
+      }
+
+      function saveLiveToLocalStorage() {
+        try {
+          localStorage.setItem(LIVE_STORAGE_KEY, JSON.stringify(liveStore));
+        } catch (_e) {}
+      }
+
+      function mergeSignalState(targetState, incomingState) {
+        if (!incomingState || !Array.isArray(incomingState.daily_readings)) return targetState;
+        let merged = clone(targetState);
+        const sorted = [...incomingState.daily_readings].sort((a, b) =>
+          (a.last_fetched_at || a.record_date).localeCompare(b.last_fetched_at || b.record_date)
+        );
+        sorted.forEach((row) => {
+          if (row && row.reading) {
+            try {
+              merged = applySuccessfulReading(merged, row.reading, {}, "live");
+            } catch (_e) {}
+          }
+        });
+        return merged;
+      }
+
+      async function hydrateLiveRecords() {
+        // 1) localStorage 복원
+        try {
+          const cached = JSON.parse(localStorage.getItem(LIVE_STORAGE_KEY) || "null");
+          if (cached && typeof cached === "object") {
+            LIVE_SIGNALS.forEach((sig) => {
+              if (cached[sig.signal_id]) {
+                liveStore[sig.signal_id] = mergeSignalState(liveStore[sig.signal_id], cached[sig.signal_id]);
+              }
+            });
+          }
+        } catch (_e) {}
+
+        // 2) 저장소 커밋 파일(./data/live-records.json) 로드 (시크릿 창 심사 시 2일 기록 자동 표시)
+        try {
+          const res = await fetch("./data/live-records.json", { cache: "no-store" });
+          if (res.ok) {
+            const repoData = await res.json();
+            if (repoData && repoData.signals) {
+              LIVE_SIGNALS.forEach((sig) => {
+                if (repoData.signals[sig.signal_id]) {
+                  liveStore[sig.signal_id] = mergeSignalState(
+                    liveStore[sig.signal_id],
+                    repoData.signals[sig.signal_id]
+                  );
+                }
+              });
+              saveLiveToLocalStorage();
+            }
+          }
+        } catch (_e) {}
+
+        renderLiveBoard();
+      }
+
+      async function fetchLiveSignal(sigDef) {
+        const fetchedAt = new Date().toISOString();
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          liveStore[sigDef.signal_id] = applyError(liveStore[sigDef.signal_id], "offline", { virtual_now: fetchedAt });
+          saveLiveToLocalStorage();
+          renderLiveBoard();
+          return false;
+        }
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const response = await fetch(sigDef.source_url, {
+            method: "GET",
+            signal: controller.signal,
+            headers: { Accept: "application/json" }
+          });
+          clearTimeout(timer);
+
+          if (response.status === 401 || response.status === 403) {
+            liveStore[sigDef.signal_id] = applyError(liveStore[sigDef.signal_id], "auth", { virtual_now: fetchedAt });
+            saveLiveToLocalStorage();
+            renderLiveBoard();
+            return false;
+          }
+          if (response.status === 429) {
+            const ra = response.headers.get("retry-after");
+            liveStore[sigDef.signal_id] = applyError(liveStore[sigDef.signal_id], "rate_limit", {
+              virtual_now: fetchedAt,
+              retry_after_seconds: ra ? Number(ra) : null
+            });
+            saveLiveToLocalStorage();
+            renderLiveBoard();
+            return false;
+          }
+          if (!response.ok) {
+            liveStore[sigDef.signal_id] = applyError(liveStore[sigDef.signal_id], "schema_error", { virtual_now: fetchedAt });
+            saveLiveToLocalStorage();
+            renderLiveBoard();
+            return false;
+          }
+
+          const rawJson = await response.json();
+          liveRawResponses[sigDef.signal_id] = rawJson;
+          const normalized = sigDef.parse(rawJson, fetchedAt);
+          liveStore[sigDef.signal_id] = applySuccessfulReading(liveStore[sigDef.signal_id], normalized, { virtual_now: fetchedAt }, "live");
+          saveLiveToLocalStorage();
+          renderLiveBoard();
+          return true;
+        } catch (err) {
+          clearTimeout(timer);
+          const code = err && err.name === "AbortError" ? "timeout" : err instanceof TypeError && String(err.message).includes("schema") ? "schema_error" : "offline";
+          liveStore[sigDef.signal_id] = applyError(liveStore[sigDef.signal_id], code, { virtual_now: fetchedAt });
+          saveLiveToLocalStorage();
+          renderLiveBoard();
+          return false;
+        }
+      }
+
+      function formatDeltaText(comp) {
+        if (!comp || comp.state !== "comparable") {
+          return "전일 대비: 비교 데이터 대기 (1일차 기록 보존 중)";
+        }
+        if (comp.direction === "unchanged") {
+          return `전일(${comp.previous_date}) 대비: 변동 없음 (0 ${comp.unit})`;
+        }
+        const sign = comp.direction === "increase" ? "+" : "-";
+        const arrow = comp.direction === "increase" ? "▲" : "▼";
+        return `전일(${comp.previous_date}: ${comp.previous_value}) 대비: ${arrow} ${sign}${comp.magnitude} ${comp.unit}`;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderLiveBoard() {
+        const grid = document.getElementById("live-cards-grid");
+        grid.innerHTML = "";
+
+        LIVE_SIGNALS.forEach((sig) => {
+          const st = liveStore[sig.signal_id];
+          const cur = st.current_reading;
+          const status = st.status;
+          const isSelected = sig.signal_id === selectedLiveId;
+
+          let pillHtml = `<span class="status-pill pill-empty">NO DATA · 대기중</span>`;
+          if (status) {
+            if (status.freshness === "fresh") {
+              pillHtml = `<span class="status-pill pill-fresh">FRESH · error: none</span>`;
+            } else {
+              pillHtml = `<span class="status-pill pill-stale">STALE (오래된 값) · ${escapeHtml(status.error_code)}</span>`;
+            }
+          }
+
+          let staleHtml = "";
+          if (status && status.freshness === "stale") {
+            const guide = ERROR_GUIDES[status.error_code] || ERROR_GUIDES.schema_error;
+            staleHtml = `
+              <div class="stale-banner">
+                <strong>⚠ ${escapeHtml(guide.title)}</strong><br/>
+                ${escapeHtml(guide.desc)}<br/>
+                <span style="color:var(--gold);">다음 조치: ${escapeHtml(guide.action)}</span>
+              </div>
+            `;
+          }
+
+          const card = document.createElement("article");
+          card.className = "signal-card" + (isSelected ? " selected" : "");
+          card.dataset.sigId = sig.signal_id;
+          card.innerHTML = `
+            <div class="card-top">
+              <div>
+                <strong>${escapeHtml(sig.title_ko)}</strong>
+                <div class="sig-id">${escapeHtml(sig.signal_id)} · 일별행 ${st.daily_readings.length}건</div>
+              </div>
+              ${pillHtml}
+            </div>
+            <div class="metric-row">
+              <span class="metric-val">${cur ? escapeHtml(cur.normalized_value) : "-"}</span>
+              <span class="metric-unit">${escapeHtml(cur ? cur.unit : sig.unit)}</span>
+            </div>
+            <div class="delta-badge">${escapeHtml(formatDeltaText(st.last_comparison))}</div>
+            ${staleHtml}
+            <div class="meta-list">
+              <div><strong>출처:</strong> ${escapeHtml(cur ? cur.source_name : sig.source_name)}</div>
+              <div><strong>출처 URL:</strong> ${escapeHtml(cur ? cur.source_url : sig.source_url)}</div>
+              <div><strong>출처 시각 (source_time):</strong> ${escapeHtml(cur ? `${cur.source_time} (${formatKstFull(cur.source_time)})` : "-")}</div>
+              <div><strong>조회 시각 (fetched_at):</strong> ${escapeHtml(cur ? `${cur.fetched_at} (${formatKstFull(cur.fetched_at)})` : "-")}</div>
+              <div><strong>기준 시간대 / 날짜:</strong> ${escapeHtml(cur ? `${cur.record_timezone} / ${cur.record_date}` : "Asia/Seoul / -")}</div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        // 선택 신호 3단 대조표 업데이트
+        const selState = liveStore[selectedLiveId];
+        document.getElementById("selected-signal-label").textContent = selectedLiveId;
+        document.getElementById("live-raw-pre").textContent = liveRawResponses[selectedLiveId]
+          ? JSON.stringify(liveRawResponses[selectedLiveId], null, 2)
+          : "저장된 스냅샷에서 복원되었거나 아직 이번 세션의 원본 응답이 없습니다. [단일 신호 재조회]를 누르면 실시간 원본 JSON이 표시됩니다.";
+
+        document.getElementById("live-norm-pre").textContent = selState.current_reading
+          ? JSON.stringify(selState.current_reading, null, 2)
+          : "{}";
+
+        const displaySummary = selState.current_reading
+          ? {
+              displayed_value: selState.current_reading.normalized_value,
+              displayed_unit: selState.current_reading.unit,
+              freshness: selState.status ? selState.status.freshness : null,
+              error_code: selState.status ? selState.status.error_code : null,
+              source_name: selState.current_reading.source_name,
+              source_url: selState.current_reading.source_url,
+              source_time: selState.current_reading.source_time,
+              fetched_at: selState.current_reading.fetched_at,
+              record_timezone: selState.current_reading.record_timezone,
+              record_date: selState.current_reading.record_date,
+              day_over_day_recalculation: selState.last_comparison
+            }
+          : {};
+        document.getElementById("live-display-pre").textContent = JSON.stringify(displaySummary, null, 2);
+
+        // 일별 누적 테이블 업데이트
+        const tbody = document.getElementById("live-daily-tbody");
+        tbody.innerHTML = "";
+        let totalRows = 0;
+
+        LIVE_SIGNALS.forEach((sig) => {
+          const rows = liveStore[sig.signal_id].daily_readings;
+          rows.forEach((row) => {
+            totalRows += 1;
+            const comp = comparisonFor(rows, row);
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="mono">${escapeHtml(row.signal_id)}</td>
+              <td class="mono"><strong>${escapeHtml(row.record_date)}</strong></td>
+              <td class="mono"><strong>${escapeHtml(row.normalized_value)}</strong></td>
+              <td class="mono">${escapeHtml(row.unit)}</td>
+              <td class="mono">${escapeHtml(row.reading.source_time || "-")}</td>
+              <td class="mono">${escapeHtml(row.last_fetched_at)}</td>
+              <td class="mono" style="font-size:11px;">${escapeHtml(row.reading.source_url)}</td>
+              <td>${escapeHtml(formatDeltaText(comp))}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        });
+
+        if (totalRows === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">보존된 일별 기록이 없습니다. 상단 [전체 3종 실제 데이터 지금 조회] 버튼을 눌러 1일차 기록을 생성하세요.</td></tr>`;
+        }
+        document.getElementById("live-row-summary").textContent = `총 ${totalRows}건 보존됨 (신호당 KST 날짜별 1건)`;
+      }
+
+      document.getElementById("live-cards-grid").addEventListener("click", (e) => {
+        const card = e.target.closest(".signal-card[data-sig-id]");
+        if (!card) return;
+        selectedLiveId = card.dataset.sigId;
+        renderLiveBoard();
+      });
+
+      document.getElementById("btn-fetch-all-live").addEventListener("click", async () => {
+        setToast("공개 API 3종(대구 기온, 원/달러, 원/엔화) 실시간 조회 중...", "");
+        const results = await Promise.all(LIVE_SIGNALS.map((s) => fetchLiveSignal(s)));
+        const okCount = results.filter(Boolean).length;
+        if (okCount === LIVE_SIGNALS.length) {
+          setToast(`실제 데이터 3종 조회 및 Asia/Seoul(${kstDate(new Date().toISOString())}) 일별 저장 완료!`, "ok");
+        } else {
+          setToast(`일부 소스 조회 실패 (${okCount}/${LIVE_SIGNALS.length} 성공) · 실패 항목은 마지막 정상값(stale)으로 보존됨`, "err");
+        }
+      });
+
+      document.getElementById("btn-fetch-selected-live").addEventListener("click", async () => {
+        const sig = LIVE_SIGNALS.find((s) => s.signal_id === selectedLiveId);
+        if (!sig) return;
+        setToast(`[${sig.signal_id}] 재조회 중...`, "");
+        const ok = await fetchLiveSignal(sig);
+        if (ok) setToast(`[${sig.signal_id}] 정상 조회 완료 (fresh / none)`, "ok");
+        else setToast(`[${sig.signal_id}] 조회 실패 · 마지막 정상값 보존 및 stale 전환 확인됨`, "err");
+      });
+
+      document.getElementById("btn-sim-live-fallback").addEventListener("click", () => {
+        const st = liveStore[selectedLiveId];
+        if (!st.current_reading) {
+          setToast("먼저 실제 데이터를 1회 조회한 뒤 폴백 동작을 확인하세요.", "err");
+          return;
+        }
+        liveStore[selectedLiveId] = applyError(st, "timeout", { virtual_now: new Date().toISOString() });
+        renderLiveBoard();
+        setToast(`[${selectedLiveId}] 일시 응답 지연 시뮬레이션 적용: 마지막 정상값 유지 + stale 배지 표시됨 ([단일 신호 재조회]로 복구 가능)`, "err");
+      });
+
+      document.getElementById("btn-export-live-json").addEventListener("click", () => {
+        const payload = {
+          schema_version: "aleph-t04-live-records-v1",
+          timezone: "Asia/Seoul",
+          updated_at: new Date().toISOString(),
+          signals: liveStore
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "live-records.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        setToast("live-records.json 다운로드 완료 · 저장소의 data/live-records.json에 덮어쓰고 커밋하세요.", "ok");
+      });
+
+      /* =====================================================================
+       * 3. 합성 테스트 & 9종 정본 Fixture 재생 샌드박스 (실제 데이터와 완전 격리)
+       * ===================================================================== */
+      const BUILTIN_FIXTURES = {
+        "T04-NORMAL-D1-A": {
+          fixture_id: "T04-NORMAL-D1-A",
+          contract_version: "1.1.0",
+          description_ko: "합성 1일차 첫 번째 정상 응답 (값 100)",
+          virtual_now: "2026-08-24T01:00:00.000Z",
+          transport: { mode: "http", status: 200, delay_ms: 25, deadline_ms: 1500, headers: { "content-type": "application/json" } },
+          payload: {
+            signal_id: "sample-public-signal",
+            normalized_value: 100,
+            unit: "pt",
+            source_name: "ALEPH Synthetic Public Source",
+            source_url: "https://example.org/api/v1/public-signal",
+            source_time: "2026-08-24T00:55:00.000Z",
+            fetched_at: "2026-08-24T01:00:00.000Z",
+            record_timezone: "Asia/Seoul",
+            record_date: "2026-08-24"
+          }
+        },
+        "T04-NORMAL-D1-B": {
+          fixture_id: "T04-NORMAL-D1-B",
+          contract_version: "1.1.0",
+          description_ko: "같은 합성 KST 날짜 재조회 (값 105 · 동일 record_id 갱신)",
+          virtual_now: "2026-08-24T09:00:00.000Z",
+          transport: { mode: "http", status: 200, delay_ms: 25, deadline_ms: 1500, headers: { "content-type": "application/json" } },
+          payload: {
+            signal_id: "sample-public-signal",
+            normalized_value: 105,
+            unit: "pt",
+            source_name: "ALEPH Synthetic Public Source",
+            source_url: "https://example.org/api/v1/public-signal",
+            source_time: "2026-08-24T08:55:00.000Z",
+            fetched_at: "2026-08-24T09:00:00.000Z",
+            record_timezone: "Asia/Seoul",
+            record_date: "2026-08-24"
+          }
+        },
+        "T04-NORMAL-D2": {
+          fixture_id: "T04-NORMAL-D2",
+          contract_version: "1.1.0",
+          description_ko: "다음 합성 KST 날짜 정상 응답 (값 120 · 전일 대비 +15)",
+          virtual_now: "2026-08-25T01:00:00.000Z",
+          transport: { mode: "http", status: 200, delay_ms: 25, deadline_ms: 1500, headers: { "content-type": "application/json" } },
+          payload: {
+            signal_id: "sample-public-signal",
+            normalized_value: 120,
+            unit: "pt",
+            source_name: "ALEPH Synthetic Public Source",
+            source_url: "https://example.org/api/v1/public-signal",
+            source_time: "2026-08-25T00:55:00.000Z",
+            fetched_at: "2026-08-25T01:00:00.000Z",
+            record_timezone: "Asia/Seoul",
+            record_date: "2026-08-25"
+          }
+        },
+        "T04-TIMEOUT": {
+          fixture_id: "T04-TIMEOUT",
+          contract_version: "1.1.0",
+          description_ko: "외부 응답 지연: timeout 기록 및 마지막 정상값 보존",
+          virtual_now: "2026-08-24T10:00:00.000Z",
+          transport: { mode: "timeout", status: null, delay_ms: 2000, deadline_ms: 1500, headers: {} },
+          payload: null
+        },
+        "T04-AUTH-401": {
+          fixture_id: "T04-AUTH-401",
+          contract_version: "1.1.0",
+          description_ko: "외부 출처 401 인증 거부: auth 기록 및 마지막 정상값 보존",
+          virtual_now: "2026-08-24T10:01:00.000Z",
+          transport: { mode: "http", status: 401, delay_ms: 20, deadline_ms: 1500, headers: { "content-type": "application/json" } },
+          payload: { message: "unauthorized synthetic fixture" }
+        },
+        "T04-RATE-429": {
+          fixture_id: "T04-RATE-429",
+          contract_version: "1.1.0",
+          description_ko: "외부 출처 호출 제한(429): rate_limit 기록 및 마지막 정상값 보존",
+          virtual_now: "2026-08-24T10:02:00.000Z",
+          transport: { mode: "http", status: 429, delay_ms: 20, deadline_ms: 1500, headers: { "retry-after": "60" } },
+          payload: { message: "rate limited synthetic fixture" }
+        },
+        "T04-OFFLINE": {
+          fixture_id: "T04-OFFLINE",
+          contract_version: "1.1.0",
+          description_ko: "네트워크 오프라인: offline 기록 및 마지막 정상값 보존",
+          virtual_now: "2026-08-24T10:03:00.000Z",
+          transport: { mode: "offline", status: null, delay_ms: 0, deadline_ms: 1500, headers: {} },
+          payload: null
+        },
+        "T04-SCHEMA-BREAK": {
+          fixture_id: "T04-SCHEMA-BREAK",
+          contract_version: "1.1.0",
+          description_ko: "응답 형식(스키마) 변경: schema_error 기록 및 마지막 정상값 보존",
+          virtual_now: "2026-08-24T10:04:00.000Z",
+          transport: { mode: "http", status: 200, delay_ms: 20, deadline_ms: 1500, headers: { "content-type": "application/json" } },
+          payload: { broken_field: "missing required normalized keys" }
+        },
+        "T04-RECOVER-D2": {
+          fixture_id: "T04-RECOVER-D2",
+          contract_version: "1.1.0",
+          description_ko: "오류 뒤 재시도 성공: fresh/none 복구 및 다음 합성 날짜 1건 추가",
+          virtual_now: "2026-08-25T02:00:00.000Z",
+          transport: { mode: "http", status: 200, delay_ms: 25, deadline_ms: 1500, headers: { "content-type": "application/json" } },
+          payload: {
+            signal_id: "sample-public-signal",
+            normalized_value: 120,
+            unit: "pt",
+            source_name: "ALEPH Synthetic Public Source",
+            source_url: "https://example.org/api/v1/public-signal",
+            source_time: "2026-08-25T01:55:00.000Z",
+            fetched_at: "2026-08-25T02:00:00.000Z",
+            record_timezone: "Asia/Seoul",
+            record_date: "2026-08-25"
+          }
+        }
+      };
+
+      const loadedFixtures = Object.assign({}, BUILTIN_FIXTURES);
+      let evalState = resetEvaluationState();
+
+      function renderEvalSandbox() {
+        const card = document.getElementById("eval-visual-card");
+        const cur = evalState.current_reading;
+        const st = evalState.status;
+
+        if (!cur && !st) {
+          card.innerHTML = `<div style="color:var(--muted);">합성 평가 상태가 초기화(빈 상태)되어 있습니다. 위 버튼으로 fixture를 재생하세요.</div>`;
+        } else {
+          const isFresh = st && st.freshness === "fresh";
+          const pill = isFresh
+            ? `<span class="status-pill pill-fresh">FRESH · error_code: none</span>`
+            : `<span class="status-pill pill-stale">STALE (오래된 값) · error_code: ${escapeHtml(st.error_code)}</span>`;
+
+          let errBox = "";
+          if (!isFresh && st) {
+            const g = ERROR_GUIDES[st.error_code] || ERROR_GUIDES.schema_error;
+            errBox = `
+              <div class="stale-banner">
+                <strong>⚠ ${escapeHtml(g.title)}</strong><br/>
+                ${escapeHtml(g.desc)}<br/>
+                <span style="color:var(--gold);">복구 조치: ${escapeHtml(g.action)}</span>
+                <div style="margin-top:6px;">
+                  <button type="button" class="primary" id="btn-inline-recover">↻ 다시 시도 (T04-RECOVER-D2 재생)</button>
+                </div>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${escapeHtml(cur ? cur.signal_id : "no-signal")}</strong>
+              ${pill}
+            </div>
+            <div class="metric-row">
+              <span class="metric-val">${cur ? escapeHtml(cur.normalized_value) : "-"}</span>
+              <span class="metric-unit">${cur ? escapeHtml(cur.unit) : ""}</span>
+            </div>
+            <div class="delta-badge">${escapeHtml(formatDeltaText(evalState.last_comparison))}</div>
+            ${errBox}
+          `;
+
+          const inlineBtn = document.getElementById("btn-inline-recover");
+          if (inlineBtn) {
+            inlineBtn.addEventListener("click", () => {
+              evalState = runFixture(evalState, loadedFixtures["T04-RECOVER-D2"]);
+              renderEvalSandbox();
+              setToast("재시도 성공: T04-RECOVER-D2 재생 → fresh / none 복구 및 2026-08-25 행 1건 추가됨", "ok");
+            });
+          }
+        }
+
+        const tbody = document.getElementById("eval-daily-tbody");
+        tbody.innerHTML = "";
+        if (evalState.daily_readings.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">행 0건 (빈 상태)</td></tr>`;
+        } else {
+          evalState.daily_readings.forEach((r) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="mono">${escapeHtml(r.record_id)}</td>
+              <td class="mono"><strong>${escapeHtml(r.record_date)}</strong></td>
+              <td class="mono"><strong>${escapeHtml(r.normalized_value)}</strong></td>
+              <td class="mono">${escapeHtml(r.unit)}</td>
+              <td class="mono">${escapeHtml(r.last_fetched_at)}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        document.getElementById("eval-state-pre").textContent = JSON.stringify(evalState, null, 2);
+      }
+
+      document.getElementById("btn-eval-reset").addEventListener("click", () => {
+        evalState = resetEvaluationState();
+        renderEvalSandbox();
+        setToast("합성 평가 상태 Reset 완료 (실제 KST 일별 기록은 보존됨)", "ok");
+      });
+
+      document.querySelectorAll("[data-fid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const fid = btn.dataset.fid;
+          const fx = loadedFixtures[fid];
+          if (!fx) return;
+          evalState = runFixture(evalState, fx);
+          renderEvalSandbox();
+          const st = evalState.status;
+          setToast(
+            `[${fid}] 재생 완료 → freshness: ${st.freshness}, error_code: ${st.error_code}, 행 수: ${evalState.daily_readings.length}건`,
+            st.freshness === "fresh" ? "ok" : "err"
+          );
+        });
+      });
+
+      document.getElementById("btn-macro-normal").addEventListener("click", () => {
+        evalState = resetEvaluationState();
+        evalState = runFixture(evalState, loadedFixtures["T04-NORMAL-D1-A"]);
+        evalState = runFixture(evalState, loadedFixtures["T04-NORMAL-D1-B"]);
+        evalState = runFixture(evalState, loadedFixtures["T04-NORMAL-D2"]);
+        renderEvalSandbox();
+        setToast("시퀀스 A 완료: 동일일 2회 → 1행 유지(105), 익일 1회 → 2행 생성(120, 변화 +15)", "ok");
+      });
+
+      document.getElementById("btn-macro-recover").addEventListener("click", () => {
+        evalState = resetEvaluationState();
+        evalState = runFixture(evalState, loadedFixtures["T04-NORMAL-D1-A"]);
+        evalState = runFixture(evalState, loadedFixtures["T04-NORMAL-D1-B"]);
+        evalState = runFixture(evalState, loadedFixtures["T04-TIMEOUT"]);
+        evalState = runFixture(evalState, loadedFixtures["T04-RECOVER-D2"]);
+        renderEvalSandbox();
+        setToast("시퀀스 B 완료: TIMEOUT(stale/105) → RECOVER-D2(fresh/none, 행 2건, 값 120)", "ok");
+      });
+
+      // 카드 4: 합성 시계(Mock Clock) KST 자정 경계 3+1 테스트 (T04-C20, T04-C21)
+      document.getElementById("btn-macro-clock").addEventListener("click", () => {
+        evalState = resetEvaluationState();
+        const mockRuns = [
+          { fetched_at: "2026-08-24T00:30:00.000Z", val: 50 }, // 2026-08-24 09:30 KST
+          { fetched_at: "2026-08-24T06:00:00.000Z", val: 52 }, // 2026-08-24 15:00 KST
+          { fetched_at: "2026-08-24T14:55:00.000Z", val: 55 }, // 2026-08-24 23:55 KST (자정 5분 전 -> 여전히 08-24!)
+          { fetched_at: "2026-08-24T15:05:00.000Z", val: 61 }  // 2026-08-25 00:05 KST (자정 5분 후 -> 08-25 신규 행!)
+        ];
+        mockRuns.forEach((m, i) => {
+          const reading = {
+            signal_id: "mock-clock-signal",
+            normalized_value: m.val,
+            unit: "pt",
+            source_name: "KST Mock Clock Test",
+            source_url: "https://example.org/mock-clock",
+            source_time: m.fetched_at,
+            fetched_at: m.fetched_at,
+            record_timezone: "Asia/Seoul",
+            record_date: kstDate(m.fetched_at)
+          };
+          evalState = applySuccessfulReading(evalState, reading, { fixture_id: `MOCK-CLOCK-${i + 1}`, virtual_now: m.fetched_at }, "clock");
+        });
+        renderEvalSandbox();
+        setToast("합성 시계(KST 자정 경계) 테스트 완료: 2026-08-24 3회 → 1건(55), 2026-08-25 00:05 KST 1회 → 신규 1건(61), 총 2건", "ok");
+      });
+
+      document.getElementById("fixture-file-input").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        let loaded = 0;
+        for (const f of files) {
+          try {
+            const text = await f.text();
+            const parsed = JSON.parse(text);
+            if (parsed && typeof parsed.fixture_id === "string" && parsed.transport) {
+              loadedFixtures[parsed.fixture_id] = parsed;
+              loaded += 1;
+            }
+          } catch (_err) {}
+        }
+        e.target.value = "";
+        setToast(`공식 ZIP Fixture JSON ${loaded}건 로드 완료 · 버튼으로 즉시 재생 가능합니다.`, loaded > 0 ? "ok" : "err");
+      });
+
+      // 초기 부팅
+      renderEvalSandbox();
+      hydrateLiveRecords();
+    })();
+  </script>
+</body>
+</html>
